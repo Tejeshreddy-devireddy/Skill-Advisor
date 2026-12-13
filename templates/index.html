@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillAdvisor — Smart Skill and Career Advisor</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo-mark.svg') }}" />
+
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("sa-theme");
+        document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+
+  <link rel="preload" href="{{ url_for('static', filename='fonts/inter-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  {% macro icon(name, classes='') -%}
+    <svg class="lucide {{ classes }}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="{{ url_for('static', filename='images/icons.svg') }}#{{ name }}"/>
+    </svg>
+  {%- endmacro %}
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/">
+        <img src="{{ url_for('static', filename='images/logo-mark.svg') }}" width="34" height="34" alt="" />
+        <span>SkillAdvisor</span>
+      </a>
+
+      <nav aria-label="Workspace">
+        <div class="tabs" role="tablist" aria-label="Workspace sections">
+          <button id="tab-analyzer" class="tab-btn active" type="button" role="tab" data-tab="analyzer" aria-controls="panel-analyzer" aria-selected="true">{{ icon('scan-line') }}Analyzer</button>
+          <button id="tab-improve" class="tab-btn" type="button" role="tab" data-tab="improve" aria-controls="panel-improve" aria-selected="false" tabindex="-1">{{ icon('sparkles') }}Improve</button>
+          <button id="tab-roadmap" class="tab-btn" type="button" role="tab" data-tab="roadmap" aria-controls="panel-roadmap" aria-selected="false" tabindex="-1">{{ icon('route') }}Roadmap</button>
+          <button id="tab-quiz" class="tab-btn" type="button" role="tab" data-tab="quiz" aria-controls="panel-quiz" aria-selected="false" tabindex="-1">{{ icon('circle-help') }}Quiz</button>
+          <button id="tab-tracker" class="tab-btn" type="button" role="tab" data-tab="tracker" aria-controls="panel-tracker" aria-selected="false" tabindex="-1">{{ icon('list-checks') }}Tracker</button>
+          <button id="tab-chat" class="tab-btn" type="button" role="tab" data-tab="chat" aria-controls="panel-chat" aria-selected="false" tabindex="-1">{{ icon('messages-square') }}Advisor</button>
+        </div>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="language-control">
+          {{ icon('globe') }}
+          <select id="global-language" class="select-compact" aria-label="Preferred language">
+            {% for code, info in languages.items() %}
+            <option value="{{ code }}" lang="{{ code }}" data-greeting="{{ greetings[code] }}">{{ info.native }}</option>
+            {% endfor %}
+          </select>
+          {{ icon('chevron-down', 'select-chevron') }}
+        </div>
+
+        <button id="theme-toggle" class="btn-icon" type="button" aria-label="Toggle theme" title="Toggle theme">
+          {{ icon('sun', 'icon-sun') }}
+          {{ icon('moon', 'icon-moon') }}
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main">
+    <div id="notice" class="notice" hidden role="status" aria-live="polite"></div>
+
+    <section class="panel active" id="panel-analyzer" role="tabpanel" aria-labelledby="tab-analyzer" tabindex="0">
+      <div class="page-head analyzer-hero">
+        <div class="hero-copy">
+          <h1>Resume analyzer</h1>
+          <p class="subtitle">Check your ATS score, spot skill gaps, and find tutorials for your target role.</p>
+        </div>
+      </div>
+
+      <div class="grid-analyzer">
+        <div class="card resume-card">
+          <div class="card-head">
+            <h2 class="icon-heading"><span class="heading-icon">{{ icon('file-text') }}</span>Your resume</h2>
+            <button type="button" class="link-btn" id="load-sample-btn">Load sample</button>
+          </div>
+
+          <div class="form-row">
+            <label for="role-select">Target role</label>
+            <div class="role-control">
+              {{ icon('briefcase-business') }}
+              <select id="role-select" class="input">
+                {% for role in roles %}
+                <option value="{{ role }}">{{ role }}</option>
+                {% endfor %}
+              </select>
+              {{ icon('chevron-down', 'select-chevron') }}
+            </div>
+          </div>
+
+          <div class="resume-entry">
+            <div class="resume-modes" role="tablist" aria-label="Resume input method">
+              <button class="resume-mode active" id="resume-mode-file" type="button" role="tab" aria-controls="resume-panel-file" aria-selected="true">
+                {{ icon('upload') }}Upload file
+              </button>
+              <button class="resume-mode" id="resume-mode-text" type="button" role="tab" aria-controls="resume-panel-text" aria-selected="false" tabindex="-1">
+                {{ icon('clipboard-paste') }}Paste text
+              </button>
+            </div>
+            <div class="resume-pane" id="resume-panel-file" role="tabpanel" aria-labelledby="resume-mode-file">
+              <label class="dropzone" for="resume-file">
+                <span class="upload-icon">{{ icon('cloud-upload') }}</span>
+                <span class="dropzone-label"><strong id="file-label">Browse files</strong> or drag and drop</span>
+                <span id="file-types" class="dropzone-types">PDF, DOCX, TXT, or MD · Up to {{ config.MAX_CONTENT_LENGTH // 1048576 }} MB</span>
+                <input id="resume-file" class="visually-hidden" type="file" accept=".pdf,.docx,.txt,.md" aria-label="Upload your resume" aria-describedby="file-types" />
+              </label>
+              <div class="file-selected" id="file-selected" hidden>
+                <span class="upload-icon">{{ icon('file-check') }}</span>
+                <span class="selected-file-copy">
+                  <strong id="file-selected-name"></strong>
+                  <span class="muted">Ready to analyze</span>
+                </span>
+                <button class="btn-icon" id="remove-file-btn" type="button" aria-label="Remove selected file" title="Remove selected file">
+                  {{ icon('x') }}
+                </button>
+              </div>
+            </div>
+            <div class="resume-pane" id="resume-panel-text" role="tabpanel" aria-labelledby="resume-mode-text" hidden>
+              <label class="visually-hidden" for="resume-text">Resume text</label>
+              <textarea id="resume-text" class="textarea" rows="5" placeholder="Paste your resume here, including your experience, skills, and education."></textarea>
+            </div>
+          </div>
+
+          <p id="resume-feedback" class="resume-feedback" role="alert" aria-atomic="true" hidden></p>
+          <button type="button" id="analyze-btn" class="btn btn-primary btn-full">
+            {{ icon('scan-search') }}
+            <span id="analyze-btn-label">Analyze resume</span>
+          </button>
+        </div>
+
+        <div class="card analysis-card">
+          <div class="card-head">
+            <h2 class="icon-heading" id="analysis-overview-title"><span class="heading-icon">{{ icon('chart-no-axes-column-increasing') }}</span>Analysis overview</h2>
+            <button id="export-pdf-btn" class="btn btn-secondary btn-sm" type="button" aria-label="Download PDF report" title="Download PDF report" hidden>
+              {{ icon('download') }}
+              <span>PDF report</span>
+            </button>
+          </div>
+
+          <div id="analysis-empty" class="empty-state analysis-empty">
+            <img class="review-art" src="{{ url_for('static', filename='images/review.svg') }}" width="260" height="180" alt="" />
+            <h3>Your results will appear here</h3>
+            <p>Analyze your resume to see how your skills match the role and what to learn next.</p>
+          </div>
+
+          <div id="analysis-results" role="region" tabindex="-1" aria-labelledby="analysis-overview-title" hidden>
+            <div class="kpi-row" role="status" aria-atomic="true">
+              <div class="kpi-card kpi-featured">
+                <span class="kpi-label">ATS score</span>
+                <span class="kpi-value" id="res-ats-score">—</span>
+                <span class="kpi-meta" id="res-ats-label">out of 100</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Matched skills</span>
+                <span class="kpi-value" id="res-matched-count">—</span>
+                <span class="kpi-meta">found in resume</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Core skill gaps</span>
+                <span class="kpi-value" id="res-missing-count">—</span>
+                <span class="kpi-meta">to learn next</span>
+              </div>
+            </div>
+
+            <div class="result-section">
+              <div class="card-head">
+                <h3>Score breakdown</h3>
+                <span class="muted" id="res-role-badge"></span>
+              </div>
+              <div id="breakdown-list" class="breakdown-list"></div>
+            </div>
+
+            <div class="result-section">
+              <div class="card-head">
+                <h3>Skill analysis</h3>
+              </div>
+              <div class="skill-group">
+                <span class="group-label">Skills you have</span>
+                <div id="matched-chips" class="chip-list"></div>
+              </div>
+              <div class="skill-group">
+                <span class="group-label">Core skills to learn</span>
+                <div id="missing-chips" class="chip-list"></div>
+              </div>
+            </div>
+
+            <div class="result-section">
+              <div class="card-head">
+                <h3>YouTube tutorials</h3>
+                <span class="muted" id="yt-lang-label">English</span>
+              </div>
+              <div id="youtube-list" class="yt-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-improve" role="tabpanel" aria-labelledby="tab-improve" tabindex="0" hidden>
+      <div class="page-head section-hero">
+        <div>
+          <h1>Improve your resume</h1>
+          <p class="subtitle">Find specific edits, explore a suggested rewrite, and see how your ATS score changes.</p>
+        </div>
+        <span class="section-art" aria-hidden="true">{{ icon('sparkles') }}</span>
+      </div>
+
+      <div id="improve-empty" class="card empty-state secondary-empty">
+        <span class="empty-icon">{{ icon('file-pen-line') }}</span>
+        <h2>Analyze a resume first</h2>
+        <p>Get suggestions based on your resume and target role.</p>
+        <button id="open-analyzer-btn" type="button" class="btn btn-primary">Go to analyzer {{ icon('arrow-right') }}</button>
+      </div>
+
+      <div id="improve-content" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="icon-heading"><span class="heading-icon">{{ icon('chart-no-axes-column-increasing') }}</span>Compare ATS scores</h2>
+            <span id="delta-badge" class="badge badge-success" role="status">Projected</span>
+          </div>
+          <div class="compare-grid">
+            <div class="compare-box">
+              <span class="kpi-label">Before</span>
+              <span class="kpi-value" id="cmp-before">0</span>
+              <div class="bar"><div class="bar-fill muted-fill" id="cmp-before-bar" style="width: 0%"></div></div>
+            </div>
+            <div class="compare-arrow" aria-hidden="true">{{ icon('arrow-right') }}</div>
+            <div class="compare-box">
+              <span class="kpi-label" id="cmp-after-label">After (Projected)</span>
+              <span class="kpi-value accent-text" id="cmp-after">0</span>
+              <div class="bar"><div class="bar-fill accent-fill" id="cmp-after-bar" style="width: 0%"></div></div>
+            </div>
+          </div>
+
+          <div class="rescore-box">
+            <label for="after-resume-text">Updated resume text</label>
+            <textarea id="after-resume-text" class="textarea" rows="4" placeholder="Paste your updated resume to check its ATS score."></textarea>
+            <button type="button" id="compare-btn" class="btn btn-secondary">
+              {{ icon('refresh-cw') }}
+              Score updated resume
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2 section-gap">
+          <div class="card">
+            <div class="card-head"><h2>Improvement checklist</h2></div>
+            <div id="suggestions-list" class="stack-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Suggested rewrite</h2>
+              <button type="button" class="btn btn-ghost btn-sm" id="copy-rewrite-btn">
+                {{ icon('copy') }} Copy
+              </button>
+            </div>
+            <span class="group-label">Summary</span>
+            <p id="improved-summary" class="rewrite-box"></p>
+            <span class="group-label">Sample achievement bullets</span>
+            <ul id="sample-bullets" class="bullet-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-roadmap" role="tabpanel" aria-labelledby="tab-roadmap" tabindex="0" hidden>
+      <div class="page-head section-hero">
+        <div>
+          <h1>Learning roadmap</h1>
+          <p class="subtitle">Build a weekly learning plan for your target role and the time you can set aside.</p>
+        </div>
+        <span class="section-art" aria-hidden="true">{{ icon('route') }}</span>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="icon-heading"><span class="heading-icon">{{ icon('calendar-days') }}</span>Set your study pace</h2>
+        </div>
+        <div class="roadmap-controls">
+          <div class="form-row compact">
+            <label for="rm-hours">Hours per day</label>
+            <input id="rm-hours" class="input" type="number" min="0.5" max="8" step="0.5" value="2" />
+          </div>
+          <div class="form-row compact">
+            <label for="rm-weeks">Duration (weeks)</label>
+            <input id="rm-weeks" class="input" type="number" min="1" max="12" step="1" value="4" />
+          </div>
+          <button type="button" id="generate-roadmap-btn" class="btn btn-primary">
+            {{ icon('arrow-right') }}
+            Generate roadmap
+          </button>
+          <button type="button" id="send-to-tracker-btn" class="btn btn-secondary" disabled>
+            {{ icon('list-plus') }}
+            Add to tracker
+          </button>
+        </div>
+      </div>
+
+      <div id="roadmap-meta" class="roadmap-meta" hidden></div>
+      <div id="roadmap-list" class="roadmap-grid section-gap"></div>
+    </section>
+
+    <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" tabindex="0" hidden>
+      <div class="page-head section-hero">
+        <div>
+          <h1>Skills quiz</h1>
+          <p class="subtitle">Practice with questions tailored to your target role and review the answers.</p>
+        </div>
+        <span class="section-art" aria-hidden="true">{{ icon('circle-help') }}</span>
+      </div>
+
+      <div class="card quiz-card">
+        <div class="card-head">
+          <h2 class="icon-heading"><span class="heading-icon">{{ icon('clipboard-check') }}</span><span id="quiz-title">Test your knowledge</span></h2>
+          <button type="button" id="start-quiz-btn" class="btn btn-primary">
+            {{ icon('play') }} <span id="start-quiz-label">Start quiz</span>
+          </button>
+        </div>
+        <div id="quiz-body" class="quiz-body">
+          <p class="quiz-intro">Analyze your resume first if you’d like the quiz to cover the skills you’re missing.</p>
+        </div>
+        <div id="quiz-result" class="quiz-result" role="status" hidden></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-tracker" role="tabpanel" aria-labelledby="tab-tracker" tabindex="0" hidden>
+      <div class="page-head section-hero">
+        <div>
+          <h1>Learning tracker</h1>
+          <p class="subtitle">Set a daily goal, add tasks from your roadmap, and check them off as you go.</p>
+        </div>
+        <span class="section-art" aria-hidden="true">{{ icon('list-checks') }}</span>
+      </div>
+
+      <div class="grid-tracker">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="icon-heading"><span class="heading-icon">{{ icon('list-todo') }}</span>Your tasks</h2>
+            <span class="muted" id="tracker-progress-text">0% complete</span>
+          </div>
+          <div class="bar section-bar"><div class="bar-fill accent-fill" id="tracker-progress-bar" style="width: 0%"></div></div>
+          <form id="tracker-form" class="tracker-form">
+            <label class="visually-hidden" for="tracker-input">New task</label>
+            <input id="tracker-input" class="input" type="text" placeholder="e.g., Practice SQL joins" required />
+            <button type="submit" class="btn btn-primary">{{ icon('plus') }}Add task</button>
+          </form>
+          <div id="tracker-list" class="tracker-list"></div>
+        </div>
+
+        <div class="card kpi-card tracker-stats">
+          <span class="kpi-label">Tasks completed</span>
+          <span class="kpi-value" id="tracker-done-count">0</span>
+          <span class="kpi-meta" id="tracker-total-count">of 0 tasks</span>
+          <div class="controls-divider"></div>
+          <label for="daily-goal-hours" class="group-label">Daily study goal (hours)</label>
+          <input id="daily-goal-hours" class="input" type="number" min="0.5" max="12" step="0.5" value="2" />
+          <button type="button" id="clear-done-btn" class="btn btn-ghost btn-sm">Clear completed</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" tabindex="0" hidden>
+      <div class="page-head section-hero">
+        <div>
+          <h1>Career advisor</h1>
+          <p class="subtitle">Ask about your resume, skills, or interviews by text or voice in your preferred language.</p>
+        </div>
+        <span class="section-art" aria-hidden="true">{{ icon('messages-square') }}</span>
+      </div>
+
+      <div class="card chat-card">
+        <div class="chat-head">
+          <div class="cluster">
+            <span class="heading-icon">{{ icon('messages-square') }}</span>
+            <span id="chat-lang-badge" class="muted">Language: English</span>
+          </div>
+          <div class="voice-controls">
+            <label class="toggle-inline">
+              <input type="checkbox" id="voice-reply-toggle" checked />
+              <span>Speak replies</span>
+            </label>
+            <button id="voice-settings-btn" type="button" class="btn btn-sm btn-secondary"
+                    aria-expanded="false" aria-controls="voice-settings">
+              {{ icon('sliders-horizontal') }} Voice settings
+            </button>
+          </div>
+        </div>
+
+        <div class="voice-settings" id="voice-settings" hidden>
+          <div class="form-row">
+            <label for="voice-select">Voice</label>
+            <select id="voice-select" class="input"></select>
+          </div>
+          <div class="form-row">
+            <label for="voice-rate">Speed</label>
+            <select id="voice-rate" class="input">
+              <option value="0.75">0.75×</option>
+              <option value="0.85">0.85×</option>
+              <option value="0.95" selected>0.95×</option>
+              <option value="1">1×</option>
+              <option value="1.1">1.1×</option>
+              <option value="1.25">1.25×</option>
+            </select>
+          </div>
+          <button id="voice-preview" class="btn btn-secondary speech-action" type="button">
+            {{ icon('volume-2') }}<span>Preview</span>{{ icon('square') }}<span>Stop</span>
+          </button>
+        </div>
+        <p id="voice-status" class="muted" role="status" hidden></p>
+        <template id="listen-template">
+          <button class="link-btn speech-action" type="button">
+            {{ icon('volume-2') }}<span>Listen</span>{{ icon('square') }}<span>Stop</span>
+          </button>
+        </template>
+        <div id="chat-messages" class="chat-messages" role="log" aria-label="Conversation" aria-live="polite">
+          <div class="chat-msg bot" id="chat-greeting">{{ greetings.en }}</div>
+        </div>
+
+        <div class="quick-prompts">
+          <button type="button" class="chip-btn" data-prompt="How can I improve my ATS score?">Improve ATS score</button>
+          <button type="button" class="chip-btn" data-prompt="What skills am I missing?">Missing skills</button>
+          <button type="button" class="chip-btn" data-prompt="Give me a simple learning roadmap">Learning roadmap</button>
+          <button type="button" class="chip-btn" data-prompt="How should I prepare for the interview?">Interview tips</button>
+        </div>
+
+        <form id="chat-form" class="chat-input-row">
+          <button type="button" id="voice-mic-btn" class="btn-icon mic-btn" aria-label="Speak your question" title="Voice input">
+            {{ icon('mic') }}
+          </button>
+          <label class="visually-hidden" for="chat-input">Your question</label>
+          <input id="chat-input" class="input" type="text" placeholder="Ask a career question…" autocomplete="off" />
+          <button type="submit" class="btn btn-primary">{{ icon('send') }}Send</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" type="module"></script>
+</body>
+</html>
