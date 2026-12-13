@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 208" role="img" aria-label="SkillAdvisor. Career planning for students.">
+  <rect width="1080" height="208" rx="26" fill="#123e33"/>
+  <g transform="translate(48 40) scale(2)" fill="none">
+  <rect width="36" height="36" rx="11" fill="#087557"/>
+  <path d="m5.5 25 10-17a2.15 2.15 0 0 1 3.7 0l3.6 6.2-2.9 5-2.55-4.45L11.4 25z" fill="#fff"/>
+  <path d="m14.1 25 7.7-6.15 2.6-4.3L30.5 25h-5.6l-1.7-3.05L19.7 25z" fill="#a4edce"/>
+  <circle cx="25.6" cy="9.35" r="2.8" fill="#ffb269"/>
+</g>
+  <g font-family="Arial, sans-serif">
+    <text x="140" y="97" fill="#fffef6" font-size="60" font-weight="700" letter-spacing="-2">SkillAdvisor</text>
+    <text x="50" y="158" fill="#a4edce" font-size="25">Career planning for students</text>
+  </g>
+  <circle cx="897" cy="84" r="50" fill="#ffb269"/>
+  <path d="M558 208 776 74l94 62 112-72 98 58v60q0 26-26 26Z" fill="#70ba99"/>
+  <path d="M696 208 858 99l77 54 99-62 46 29v62q0 26-26 26Z" fill="#218567"/>
+  <path d="M760 208 995 132l85 27v23q0 26-26 26Z" fill="#075846"/>
+  <path d="M675 208Q920 147 787 145T858 99Q771 132 816 132T754 208Z" fill="#fff1be"/>
+</svg>

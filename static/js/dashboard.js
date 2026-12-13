@@ -7,7 +7,10 @@
   const byId = (id) => document.getElementById(`dashboard-${id}`);
   const storagePrefix = `sa-${dashboard.dataset.user}-`;
 
+  const progress = JSON.parse(document.getElementById("saved-progress").textContent);
+  if (progress["last-analysis"]) progress.roadmap ??= null;
   function read(key) {
+    if (Object.hasOwn(progress, key)) return progress[key];
     try {
       return JSON.parse(localStorage.getItem(storagePrefix + key));
     } catch {
@@ -90,5 +93,8 @@
       card.hidden = button.dataset.filter !== "all" && button.dataset.filter !== card.dataset.group;
     });
   }));
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) location.reload();
+  });
   render();
 })();

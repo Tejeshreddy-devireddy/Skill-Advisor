@@ -1,19 +1,35 @@
-# SkillAdvisor — Smart Skill and Career Advisor
+![SkillAdvisor • Career planning for students](docs/banner.svg)
 
-A complete, clean full-stack web application built with **Flask**, **HTML/CSS/JavaScript**, **ReportLab**, and **Web Speech API** (plus optional **Gemini API** integration).
+**SkillAdvisor** helps students turn a résumé into a weekly study plan. Choose one of eight career paths, see which skills your projects demonstrate, and track what you learn next.
+
+[Quick start](#run-locally-macos) · [Classroom demo](#classroom-demonstration) · [Account storage](#accounts-and-dashboard)
+
+| Career dashboard | Mobile view |
+| :--- | :--- |
+| ![Dashboard with sample analysis and learning progress](docs/dashboard.png) | ![Dashboard on a 390px phone](docs/mobile.png) |
+
+<details>
+<summary>Explore the landing page and résumé analyzer</summary>
+
+![Landing page and sample skill evidence](docs/home.png)
+![Résumé analyzer with the built-in example](docs/analyzer.png)
+
+</details>
+
+Built with **Flask**, **SQLite**, **JavaScript**, **ReportLab** and the **Web Speech API**. The core tools run without API keys. Gemini chat is optional.
 
 ## Features
 
 1. **Resume Analyzer & Skill Gap Detection** — Upload PDF/DOCX/TXT or paste text, pick a target role, and instantly inspect matched vs. missing skills.
 2. **Multilingual YouTube Tutorials** — Curated YouTube learning links in **English, Telugu, Hindi, Tamil, Malayalam, and Kannada**.
 3. **ATS Score Breakdown** — 0–100 score across Keywords & Skills, Structure & Sections, Quantified Impact, and Formatting & Contact.
-4. **AI Resume Improvement** — Prioritized content, keyword, and formatting recommendations plus copy-ready summary & bullet templates.
+4. **Resume Improvement** — Prioritized content, keyword, and formatting recommendations plus copy-ready summary & bullet templates.
 5. **Before & After ATS Score Comparison** — Compare your original score against projected gains or paste an updated resume to re-score live.
 6. **Personalized Learning Roadmap** — Generate a week-by-week schedule tailored to missing skills, daily hours, and duration.
 7. **Skill Assessment Quiz** — Interactive multiple-choice quiz with instant grading and explanations.
 8. **Multilingual Text & Voice Chatbot** — Ask questions by typing or speaking (Web Speech API) and hear spoken replies in your chosen language (EN, TE, HI, TA, ML, KN).
 9. **Downloadable Career Report (PDF)** — Export ATS scores, skill gaps, improvements, YouTube links, and roadmap as a formatted PDF.
-10. **Daily Learning Tracker** — Import roadmap tasks or add custom goals, track completion percentage, persisted in `localStorage`.
+10. **Daily Learning Tracker** — Import roadmap tasks or add custom goals, and track completion across sessions.
 11. **Evidence lab** — Compare a resume with a specific job description, inspect the supporting sentences, and practice viva questions for each skill.
 
 ## Classroom demonstration
@@ -64,6 +80,6 @@ node --test tests/speech.test.mjs
 
 ### Accounts and dashboard
 
-Open the home page and choose **Get started**. Sign up to open the dashboard, then select a tool to enter the workspace. The local SQLite account database is created automatically in `instance/`. Analysis results, roadmaps, study goals, quiz scores and tracker tasks are saved separately for each account in the current browser. They do not sync between devices. The stateless analysis APIs remain accessible independently of the signed-in pages.
+Open the home page and choose **Get started**. Sign up to open the dashboard, then select a tool to enter the workspace. The local SQLite account database is created automatically in `instance/`. The signed-in workspace stores the latest analysis result, roadmap, study goal, quiz score and task list for each account. Sign in on another device connected to the same server to resume. Original files are excluded from the progress table. Older browser-only records remain available on that browser until replaced. Voice, language and theme preferences stay on the device. The stateless analysis APIs remain accessible independently of the signed-in pages.
 
 By default a server restart signs users out. For persistent sessions set a private random `SECRET_KEY` in the environment. For HTTPS deployment, enable `SESSION_COOKIE_SECURE=true` and disable Flask debug mode.

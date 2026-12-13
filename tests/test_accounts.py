@@ -36,6 +36,25 @@ class AccountsTest(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.location, "/dashboard")
 
+    def test_progress_validation_and_account_isolation(self):
+        payload = {"key": "goal", "value": 3.5}
+        def post(data, token=""):
+            return self.client.post("/api/progress", json=data, headers={"X-CSRF-Token": token})
+
+        self.assertEqual(post(payload).status_code, 401)
+        self.signup()
+        token = self.csrf_token("/workspace")
+        self.assertEqual(post(payload, "invalid").status_code, 401)
+        for key, value in (("goal", True), ("goal", 1.1), ("tracker", [{}]),
+                           ("quiz", {"score": 3, "total": 2}), ("last-analysis", {})):
+            self.assertEqual(post({"key": key, "value": value}, token).status_code, 400)
+        self.assertEqual(post(payload, token).status_code, 204)
+        self.assertIn(b'"goal": 3.5', self.client.get("/dashboard").data)
+        self.client = self.app.test_client()
+        self.credentials["email"] = "second@example.com"
+        self.signup()
+        self.assertNotIn(b'"goal": 3.5', self.client.get("/workspace").data)
+
     def test_account_lifecycle(self):
         for page in ("/dashboard", "/workspace"):
             self.assertEqual(self.client.get(page).location, "/login")

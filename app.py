@@ -17,9 +17,9 @@ import os
 import math
 from datetime import date
 
-from flask import Flask, jsonify, render_template, request, send_file
+from flask import Flask, g, jsonify, render_template, request, send_file
 
-from accounts import account_required, init_accounts
+from accounts import account_required, init_accounts, saved_progress, save_progress
 from config import Config
 from werkzeug.utils import secure_filename
 from data.quiz_bank import build_quiz
@@ -44,7 +44,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["X-Frame-Options"] = "SAMEORIGIN"
-        if request.path.startswith("/api/"):
+        if request.path.startswith("/api/") or g.user is not None:
             response.cache_control.no_store = True
         return response
 
@@ -85,13 +85,14 @@ def create_app(test_config: dict | None = None) -> Flask:
     @app.route("/dashboard")
     @account_required
     def dashboard():
-        return render_template("dashboard.html")
+        return render_template("dashboard.html", progress=saved_progress())
 
     @app.route("/workspace")
     @account_required
     def workspace():
         return render_template(
             "index.html",
+            progress=saved_progress(),
             roles=list(ROLE_SKILLS.keys()),
             languages=LANGUAGES,
             greetings={lang: messages["greeting"] for lang, messages in TEMPLATES.items()},
@@ -142,6 +143,8 @@ def create_app(test_config: dict | None = None) -> Flask:
             return jsonify({"error": "Please upload a valid resume file or paste at least 20 characters of resume text."}), 400
 
         result = analyze_resume(resume_text=resume_text, role=role, lang_code=lang)
+        if g.save_progress:
+            save_progress("last-analysis", result)
         return jsonify(result)
 
     @app.route("/api/evidence", methods=["POST"])
@@ -204,6 +207,8 @@ def create_app(test_config: dict | None = None) -> Flask:
             weeks=weeks,
             lang_code=lang,
         )
+        if g.save_progress:
+            save_progress("roadmap", result)
         return jsonify(result)
 
     @app.route("/api/quiz", methods=["POST"])

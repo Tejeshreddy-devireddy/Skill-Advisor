@@ -44,6 +44,18 @@ Education
 B.Tech in Computer Science & Engineering, 2026`;
 
   const storageKey = key => key.replace(/^sa-/, `sa-${document.body.dataset.user}-`);
+  const progress = JSON.parse(document.getElementById("saved-progress").textContent);
+  if (progress["last-analysis"]) progress.roadmap ??= null;
+  const csrf = document.querySelector('meta[name="csrf-token"]').content;
+  let pendingSave = Promise.resolve();
+  document.querySelectorAll('a[href="/dashboard"]').forEach(link => {
+    link.addEventListener("click", async event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      await pendingSave;
+      location.assign(link.href);
+    });
+  });
   const state = {
     analysis: null,
     resumeMode: "file",
@@ -60,6 +72,8 @@ B.Tech in Computer Science & Engineering, 2026`;
   const $ = (id) => document.getElementById(id);
 
   function loadJSON(key, fallback) {
+    const section = key.slice(3);
+    if (Object.hasOwn(progress, section)) return progress[section];
     try {
       const raw = localStorage.getItem(storageKey(key));
       return raw ? JSON.parse(raw) : fallback;
@@ -69,6 +83,20 @@ B.Tech in Computer Science & Engineering, 2026`;
   }
 
   function saveJSON(key, value) {
+    const section = key.slice(3);
+    if (["tracker", "goal", "quiz"].includes(section)) {
+      const body = JSON.stringify({key: section, value});
+      pendingSave = pendingSave.then(async () => {
+        const response = await fetch("/api/progress", {
+          method: "POST", body, keepalive: new Blob([body]).size < 60000,
+          signal: AbortSignal.timeout(10000),
+          headers: {"Content-Type": "application/json", "X-CSRF-Token": csrf}
+        });
+        if (!response.ok) throw new Error((await response.json()).error);
+        if (section === "goal") showNotice("Daily study goal saved.");
+      }).catch(() => showNotice("Changes weren’t saved. Check your connection and sign in again.", true));
+      return;
+    }
     try {
       localStorage.setItem(storageKey(key), JSON.stringify(value));
     } catch (_e) {}
@@ -338,6 +366,7 @@ B.Tech in Computer Science & Engineering, 2026`;
 
       const resp = await fetch("/api/analyze", {
         method: "POST",
+        headers: {"X-CSRF-Token": csrf},
         body: formData,
         signal: request.signal,
       });
@@ -356,14 +385,12 @@ B.Tech in Computer Science & Engineering, 2026`;
       if (state.roadmap && (state.roadmap.role !== data.role || state.roadmap.language !== data.language ||
           JSON.stringify(state.analysis?.missing_core) !== JSON.stringify(data.missing_core))) {
         state.roadmap = null;
-        saveJSON("sa-roadmap", null);
         $("roadmap-list").replaceChildren();
         $("roadmap-meta").hidden = true;
         $("send-to-tracker-btn").disabled = true;
       }
       state.analysis = data;
       if (state.roadmap) state.roadmapAnalysis = data;
-      saveJSON("sa-last-analysis", data);
       renderAnalysis(data);
       renderImprovements(data);
 
@@ -529,7 +556,7 @@ B.Tech in Computer Science & Engineering, 2026`;
     try {
       const resp = await fetch("/api/roadmap", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "X-CSRF-Token": csrf, "Content-Type": "application/json" },
         body: JSON.stringify({
           role,
           missing_skills: missing,
@@ -539,9 +566,8 @@ B.Tech in Computer Science & Engineering, 2026`;
         }),
       });
       const data = await resp.json();
-      if (!resp.ok) throw new Error("Roadmap unavailable");
+      if (!resp.ok) return showNotice(data.error || "Roadmap unavailable", true);
       if (analysis !== state.analysis) return;
-      saveJSON("sa-roadmap", data);
       renderRoadmap(data, analysis);
     } catch (_e) {
       showNotice("Could not generate roadmap.", true);
@@ -874,7 +900,6 @@ B.Tech in Computer Science & Engineering, 2026`;
       if (!goal.reportValidity()) return;
       saveJSON("sa-goal", goal.valueAsNumber);
       if (!state.roadmap) $("rm-hours").value = Math.min(goal.valueAsNumber, 8);
-      showNotice("Daily study goal saved.");
     });
     $("rm-hours").value = Math.min(goal.valueAsNumber, 8);
     const plan = loadJSON("sa-roadmap", null);

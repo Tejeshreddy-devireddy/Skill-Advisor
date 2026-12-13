@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
 {% endblock %}
 {% block content %}
+<script type="application/json" id="saved-progress">{{ progress|tojson }}</script>
 <main class="container dashboard" data-user="{{ g.user.id }}">
   <section class="dashboard-hero" aria-labelledby="dashboard-title">
     <img src="{{ url_for('static', filename='images/summit.svg') }}" alt="" class="dashboard-summit" fetchpriority="high">
@@ -73,7 +74,7 @@
       <div class="dashboard-section-header">
         <div>
           <h2 id="learning-heading">Learning plan</h2>
-          <p>Your study goals on this device.</p>
+          <p>Your saved study goals and next tasks.</p>
         </div>
       </div>
       <div class="dashboard-learning">
