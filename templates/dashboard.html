@@ -7,7 +7,11 @@
 <script type="application/json" id="saved-progress">{{ progress|tojson }}</script>
 <main class="container dashboard" data-user="{{ g.user.id }}">
   <section class="dashboard-hero" aria-labelledby="dashboard-title">
-    <img src="{{ url_for('static', filename='images/summit.svg') }}" alt="" class="dashboard-summit" fetchpriority="high">
+    <div class="dashboard-wave" aria-hidden="true">
+      {% for index in range(19) %}
+      <span style="--line: {{ index }}"></span>
+      {% endfor %}
+    </div>
     <div class="dashboard-hero-copy">
       <p class="dashboard-eyebrow">Your career dashboard</p>
       <h1 id="dashboard-title">Welcome, {{ g.user.name.split()[0] }}<span>.</span></h1>

@@ -45,8 +45,27 @@ document.addEventListener("click", event => {
   }
 });
 if (dialog) {
-  dialog.querySelector("button").onclick = () => dialog.close();
+  function dismiss() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !dialog.getAnimations) {
+      dialog.close();
+      return;
+    }
+    if (dialog.classList.contains("closing")) return;
+    dialog.classList.add("closing");
+    const exit = dialog.getAnimations().find(a => a.animationName === "close-preview");
+    const finish = () => {
+      dialog.classList.remove("closing");
+      dialog.close();
+    };
+    if (exit) exit.finished.then(finish, finish);
+    else finish();
+  }
+  dialog.querySelector("button").onclick = dismiss;
+  dialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    dismiss();
+  });
   dialog.addEventListener("click", event => {
-    if (event.target === dialog) dialog.close();
+    if (event.target === dialog) dismiss();
   });
 }
