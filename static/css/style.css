@@ -8,57 +8,57 @@
   --radius-md: 11px;
   --radius-lg: 18px;
 
-  --bg: #f7f8f5;
+  --bg: #f5f7fc;
   --surface: #fff;
-  --surface-muted: #f5f7f4;
-  --text: #182c25;
-  --text-secondary: #475c52;
-  --text-muted: #566b61;
-  --border: #e0e7df;
-  --border-control: #c8d5cb;
-  --accent: #087557;
-  --accent-hover: #065c45;
-  --accent-ink: #08664d;
+  --surface-muted: #f3f6fc;
+  --text: #101b35;
+  --text-secondary: #40506b;
+  --text-muted: #53627c;
+  --border: #dee4f0;
+  --border-control: #bbc7db;
+  --accent: #2357ec;
+  --accent-hover: #163eb8;
+  --accent-ink: #1945bd;
   --on-accent: #fff;
-  --mint: #e8f4ee;
-  --mint-light: #f5faf7;
-  --mint-border: #9cbdac;
+  --mint: #eaf0ff;
+  --mint-light: #f5f8ff;
+  --mint-border: #99b3ff;
   --apricot: #fff2e6;
   --apricot-ink: #944b21;
   --danger: #a43435;
   --danger-bg: #fff0ee;
-  --hero-bg: #e5f4ed;
-  --hero-ink: #153e30;
-  --hero-copy: #375e4f;
-  --focus: #0a795a;
-  --shadow-card: 0 2px 5px #19352906, 0 12px 28px #19352905;
+  --hero-bg: #e5edff;
+  --hero-ink: #122350;
+  --hero-copy: #354873;
+  --focus: #255fff;
+  --shadow-card: 0 2px 5px #15285406, 0 12px 28px #15285405;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #101a16;
-  --surface: #16241e;
-  --surface-muted: #21312a;
-  --text: #eef6f0;
-  --text-secondary: #c5d8cd;
-  --text-muted: #a2b8ac;
-  --border: #30443a;
-  --border-control: #435c50;
-  --accent: #77d7ae;
-  --accent-hover: #9ce8c6;
-  --accent-ink: #8de0ba;
-  --on-accent: #103c2e;
-  --mint: #253d32;
-  --mint-light: #1c2f26;
-  --mint-border: #547b68;
+  --bg: #080f20;
+  --surface: #111b30;
+  --surface-muted: #192640;
+  --text: #f2f6ff;
+  --text-secondary: #c5d4f3;
+  --text-muted: #a7b8d9;
+  --border: #2b3a56;
+  --border-control: #435671;
+  --accent: #91b6ff;
+  --accent-hover: #b3cdff;
+  --accent-ink: #a2bdff;
+  --on-accent: #071633;
+  --mint: #213861;
+  --mint-light: #162643;
+  --mint-border: #516a99;
   --apricot: #442f25;
   --apricot-ink: #f3bd9a;
   --danger: #ffaead;
   --danger-bg: #3c2624;
-  --hero-bg: #203b30;
-  --hero-ink: #f0fbf4;
-  --hero-copy: #c4ded0;
-  --focus: #8de0ba;
+  --hero-bg: #182c51;
+  --hero-ink: #f0f6ff;
+  --hero-copy: #c4d3f1;
+  --focus: #a2bdff;
   --shadow-card: 0 2px 5px #0002, 0 12px 28px #0001;
 }
 
@@ -480,7 +480,7 @@ svg { display: block; flex-shrink: 0; }
   border-color: var(--border);
   background: var(--surface);
   color: var(--accent-ink);
-  box-shadow: 0 1px 2px #182c2510;
+  box-shadow: 0 1px 2px #101b3510;
   font-weight: 700;
 }
 
