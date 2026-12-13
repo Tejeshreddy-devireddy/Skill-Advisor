@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillAdvisor — Smart Skill and Career Advisor</title>
+  <link rel="icon" type="image/svg+xml" href="static/images/logo-mark.svg" />
+
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("sa-theme");
+        document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+
+  <link rel="preload" href="static/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="static/css/fonts.css" />
+  <link rel="stylesheet" href="static/css/style.css" />
+  <link rel="stylesheet" href="static/css/evidence.css" />
+  <meta name="csrf-token" content="">
+  <link rel="stylesheet" href="static/css/transitions.css">
+<script defer src="pdf-lib.min.js"></script><script src="browser.js"></script></head>
+<body data-user="pages">
+  <script type="application/json" id="saved-progress">{}</script>
+  
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" aria-label="SkillAdvisor dashboard" href="dashboard.html" title="Back to dashboard">
+        <img src="static/images/logo-mark.svg" width="34" height="34" alt="" />
+        <span>SkillAdvisor</span>
+      </a>
+
+      <nav aria-label="Workspace">
+        <div class="tabs" role="tablist" aria-label="Workspace sections">
+          <button id="tab-analyzer" class="tab-btn active" type="button" role="tab" data-tab="analyzer" aria-controls="panel-analyzer" aria-selected="true"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#scan-line"/>
+    </svg>Analyzer</button>
+          <button id="tab-evidence" class="tab-btn" type="button" role="tab" data-tab="evidence" aria-controls="panel-evidence" aria-selected="false" tabindex="-1" title="Evidence lab"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#flask"/>
+    </svg>Lab</button>
+          <button id="tab-improve" class="tab-btn" type="button" role="tab" data-tab="improve" aria-controls="panel-improve" aria-selected="false" tabindex="-1"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#sparkles"/>
+    </svg>Improve</button>
+          <button id="tab-roadmap" class="tab-btn" type="button" role="tab" data-tab="roadmap" aria-controls="panel-roadmap" aria-selected="false" tabindex="-1"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#route"/>
+    </svg>Roadmap</button>
+          <button id="tab-quiz" class="tab-btn" type="button" role="tab" data-tab="quiz" aria-controls="panel-quiz" aria-selected="false" tabindex="-1"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#circle-help"/>
+    </svg>Quiz</button>
+          <button id="tab-tracker" class="tab-btn" type="button" role="tab" data-tab="tracker" aria-controls="panel-tracker" aria-selected="false" tabindex="-1"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#list-checks"/>
+    </svg>Tracker</button>
+          <button id="tab-chat" class="tab-btn" type="button" role="tab" data-tab="chat" aria-controls="panel-chat" aria-selected="false" tabindex="-1"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#messages-square"/>
+    </svg>Advisor</button>
+        </div>
+      </nav>
+
+      <div class="topbar-actions">
+        <a class="btn-icon" href="dashboard.html" aria-label="Dashboard" title="Dashboard"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#grid"/>
+    </svg></a>
+        <div class="language-control">
+          <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#globe"/>
+    </svg>
+          <select id="global-language" class="select-compact" aria-label="Preferred language">
+            
+            <option value="en" lang="en" data-greeting="Hello! I&#39;m your SkillAdvisor career coach. Ask me about your ATS score, missing skills, YouTube tutorials, roadmap, or interview prep.">English</option>
+            
+            <option value="te" lang="te" data-greeting="నమస్కారం! నేను మీ SkillAdvisor కెరీర్ గైడ్. మీ ATS స్కోరు, లేని స్కిల్స్, YouTube ట్యుటోరియల్స్, రోడ్‌మ్యాప్ లేదా ఇంటర్వ్యూ సిద్ధత గురించి అడగండి.">తెలుగు</option>
+            
+            <option value="hi" lang="hi" data-greeting="नमस्ते! मैं आपका SkillAdvisor करियर गाइड हूँ। मुझसे अपने ATS स्कोर, missing skills, YouTube ट्यूटोरियल्स, रोडमैप या इंटरव्यू तैयारी के बारे में पूछें।">हिन्दी</option>
+            
+            <option value="ta" lang="ta" data-greeting="வணக்கம்! நான் உங்கள் SkillAdvisor வழிகாட்டி. உங்கள் ATS மதிப்பெண், இல்லாத திறன்கள், YouTube பாடங்கள், ரோட்மேப் அல்லது நேர்காணல் தயாரிப்பு பற்றி கேளுங்கள்.">தமிழ்</option>
+            
+            <option value="ml" lang="ml" data-greeting="നമസ്കാരം! ഞാൻ നിങ്ങളുടെ SkillAdvisor കരിയർ ഗൈഡ് ആണ്. ATS സ്കോർ, missing skills, YouTube ട്യൂട്ടോറിയലുകൾ, റോഡ്മാപ്പ്, ഇന്റർവ്യൂ തയ്യാറെടുപ്പ് എന്നിവയെക്കുറിച്ച് ചോദിക്കാം.">മലയാളം</option>
+            
+            <option value="kn" lang="kn" data-greeting="ನಮಸ್ಕಾರ! ನಾನು ನಿಮ್ಮ SkillAdvisor ಕರಿಯರ್ ಮಾರ್ಗದರ್ಶಿ. ನಿಮ್ಮ ATS ಸ್ಕೋರ್, ಇಲ್ಲದ ಕೌಶಲ್ಯಗಳು, YouTube ಟ್ಯುಟೋರಿಯಲ್‌ಗಳು, ರೋಡ್‌ಮ್ಯಾಪ್ ಅಥವಾ ಇಂಟರ್ವ್ಯೂ ತಯಾರಿ ಬಗ್ಗೆ ಕೇಳಿ.">ಕನ್ನಡ</option>
+            
+          </select>
+          <svg class="lucide select-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#chevron-down"/>
+    </svg>
+        </div>
+
+        <button id="theme-toggle" class="btn-icon" type="button" aria-label="Toggle theme" title="Toggle theme">
+          <svg class="lucide icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#sun"/>
+    </svg>
+          <svg class="lucide icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#moon"/>
+    </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main">
+    <div id="notice" class="notice" hidden role="status" aria-live="polite"></div>
+
+    <section class="panel active" id="panel-analyzer" role="tabpanel" aria-labelledby="tab-analyzer" tabindex="0">
+      <div class="page-head analyzer-hero">
+        <div class="hero-copy">
+          <h1>Resume analyzer</h1>
+          <p class="subtitle">Check your ATS score, spot skill gaps, and find tutorials for your target role.</p>
+        </div>
+      </div>
+
+      <div class="grid-analyzer">
+        <div class="card resume-card">
+          <div class="card-head">
+            <h2 class="icon-heading"><span class="heading-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#file-text"/>
+    </svg></span>Your resume</h2>
+            <button type="button" class="link-btn" id="load-sample-btn">Load sample</button>
+          </div>
+
+          <div class="form-row">
+            <label for="role-select">Target role</label>
+            <div class="role-control">
+              <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#briefcase-business"/>
+    </svg>
+              <select id="role-select" class="input">
+                
+                <option value="Full-Stack Developer">Full-Stack Developer</option>
+                
+                <option value="Frontend Developer">Frontend Developer</option>
+                
+                <option value="Backend Developer">Backend Developer</option>
+                
+                <option value="Data Analyst">Data Analyst</option>
+                
+                <option value="Data Scientist">Data Scientist</option>
+                
+                <option value="Cloud &amp; DevOps Engineer">Cloud &amp; DevOps Engineer</option>
+                
+                <option value="UI/UX Designer">UI/UX Designer</option>
+                
+                <option value="Cybersecurity Analyst">Cybersecurity Analyst</option>
+                
+              </select>
+              <svg class="lucide select-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#chevron-down"/>
+    </svg>
+            </div>
+          </div>
+
+          <div class="resume-entry">
+            <div class="resume-modes" role="tablist" aria-label="Resume input method">
+              <button class="resume-mode active" id="resume-mode-file" type="button" role="tab" aria-controls="resume-panel-file" aria-selected="true">
+                <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#upload"/>
+    </svg>Upload file
+              </button>
+              <button class="resume-mode" id="resume-mode-text" type="button" role="tab" aria-controls="resume-panel-text" aria-selected="false" tabindex="-1">
+                <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#clipboard-paste"/>
+    </svg>Paste text
+              </button>
+            </div>
+            <div class="resume-pane" id="resume-panel-file" role="tabpanel" aria-labelledby="resume-mode-file">
+              <label class="dropzone" for="resume-file">
+                <span class="upload-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#cloud-upload"/>
+    </svg></span>
+                <span class="dropzone-label"><strong id="file-label">Browse files</strong> or drag and drop</span>
+                <span id="file-types" class="dropzone-types">PDF, DOCX, TXT, or MD · Up to 8 MB</span>
+                <input id="resume-file" class="visually-hidden" type="file" accept=".pdf,.docx,.txt,.md" aria-label="Upload your resume" aria-describedby="file-types" />
+              </label>
+              <div class="file-selected" id="file-selected" hidden>
+                <span class="upload-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#file-check"/>
+    </svg></span>
+                <span class="selected-file-copy">
+                  <strong id="file-selected-name"></strong>
+                  <span class="muted">Ready to analyze</span>
+                </span>
+                <button class="btn-icon" id="remove-file-btn" type="button" aria-label="Remove selected file" title="Remove selected file">
+                  <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#x"/>
+    </svg>
+                </button>
+              </div>
+            </div>
+            <div class="resume-pane" id="resume-panel-text" role="tabpanel" aria-labelledby="resume-mode-text" hidden>
+              <label class="visually-hidden" for="resume-text">Resume text</label>
+              <textarea id="resume-text" class="textarea" rows="5" placeholder="Paste your resume here, including your experience, skills, and education."></textarea>
+            </div>
+          </div>
+
+          <p id="resume-feedback" class="resume-feedback" role="alert" aria-atomic="true" hidden></p>
+          <button type="button" id="analyze-btn" class="btn btn-primary btn-full">
+            <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#scan-search"/>
+    </svg>
+            <span id="analyze-btn-label">Analyze resume</span>
+          </button>
+        </div>
+
+        <div class="card analysis-card">
+          <div class="card-head">
+            <h2 class="icon-heading" id="analysis-overview-title"><span class="heading-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#chart-no-axes-column-increasing"/>
+    </svg></span>Analysis overview</h2>
+            <button id="export-pdf-btn" class="btn btn-secondary btn-sm" type="button" aria-label="Download PDF report" title="Download PDF report" hidden>
+              <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#download"/>
+    </svg>
+              <span>PDF report</span>
+            </button>
+          </div>
+
+          <div id="analysis-empty" class="empty-state analysis-empty">
+            <img class="review-art" src="static/images/review.svg" width="260" height="180" alt="" />
+            <h3>Your results will appear here</h3>
+            <p>Analyze your resume to see how your skills match the role and what to learn next.</p>
+          </div>
+
+          <div id="analysis-results" role="region" tabindex="-1" aria-labelledby="analysis-overview-title" hidden>
+            <div class="kpi-row" role="status" aria-atomic="true">
+              <div class="kpi-card kpi-featured">
+                <span class="kpi-label">ATS score</span>
+                <span class="kpi-value" id="res-ats-score">—</span>
+                <span class="kpi-meta" id="res-ats-label">out of 100</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Matched skills</span>
+                <span class="kpi-value" id="res-matched-count">—</span>
+                <span class="kpi-meta">found in resume</span>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Core skill gaps</span>
+                <span class="kpi-value" id="res-missing-count">—</span>
+                <span class="kpi-meta">to learn next</span>
+              </div>
+            </div>
+
+            <div class="result-section">
+              <div class="card-head">
+                <h3>Score breakdown</h3>
+                <span class="muted" id="res-role-badge"></span>
+              </div>
+              <div id="breakdown-list" class="breakdown-list"></div>
+            </div>
+
+            <div class="result-section">
+              <div class="card-head">
+                <h3>Skill analysis</h3>
+              </div>
+              <div class="skill-group">
+                <span class="group-label">Skills you have</span>
+                <div id="matched-chips" class="chip-list"></div>
+              </div>
+              <div class="skill-group">
+                <span class="group-label">Core skills to learn</span>
+                <div id="missing-chips" class="chip-list"></div>
+              </div>
+            </div>
+
+            <div class="result-section">
+              <div class="card-head">
+                <h3>YouTube tutorials</h3>
+                <span class="muted" id="yt-lang-label">English</span>
+              </div>
+              <div id="youtube-list" class="yt-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-evidence" role="tabpanel" aria-labelledby="tab-evidence" tabindex="0" hidden>
+      <div class="page-head section-hero">
+  <div>
+    <h1>Evidence Lab</h1>
+    <p class="subtitle">See which job skills your resume demonstrates and rehearse how to discuss them.</p>
+  </div>
+  <span class="section-art" aria-hidden="true"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#clipboard-check"/>
+    </svg></span>
+</div>
+
+<div class="evidence-grid">
+  <form class="card evidence-form" id="evidence-form">
+    <div class="card-head">
+      <h2 class="icon-heading"><span class="heading-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#file-text"/>
+    </svg></span>Compare your documents</h2>
+      <button class="link-btn" id="evidence-example" type="button">Try an example</button>
+    </div>
+
+    <div class="form-row">
+      <label for="evidence-role">Target role</label>
+      <div class="role-control">
+        <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#briefcase-business"/>
+    </svg>
+        <select class="input" id="evidence-role" name="role">
+          
+          <option value="Full-Stack Developer">Full-Stack Developer</option>
+          
+          <option value="Frontend Developer">Frontend Developer</option>
+          
+          <option value="Backend Developer">Backend Developer</option>
+          
+          <option value="Data Analyst">Data Analyst</option>
+          
+          <option value="Data Scientist">Data Scientist</option>
+          
+          <option value="Cloud &amp; DevOps Engineer">Cloud &amp; DevOps Engineer</option>
+          
+          <option value="UI/UX Designer">UI/UX Designer</option>
+          
+          <option value="Cybersecurity Analyst">Cybersecurity Analyst</option>
+          
+        </select>
+        <svg class="lucide select-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#chevron-down"/>
+    </svg>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label for="evidence-resume">Resume text</label>
+      <textarea class="textarea" id="evidence-resume" name="resume_text" rows="6" maxlength="30000" required placeholder="Paste your resume or relevant experience."></textarea>
+    </div>
+
+    <div class="form-row">
+      <label for="evidence-job">Job description</label>
+      <textarea class="textarea" id="evidence-job" name="job_text" rows="4" maxlength="30000" required placeholder="Paste the responsibilities and required skills."></textarea>
+    </div>
+
+    <p class="resume-feedback" id="evidence-error" role="alert" hidden></p>
+    <button class="btn btn-primary btn-full" id="evidence-submit" type="submit">
+      <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#scan-search"/>
+    </svg> <span id="evidence-submit-label">Check skill evidence</span>
+    </button>
+  </form>
+
+  <section class="card evidence-report" aria-labelledby="evidence-report-title">
+    <div class="card-head">
+      <h2 class="icon-heading" id="evidence-report-title"><span class="heading-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#chart-no-axes-column-increasing"/>
+    </svg></span>Skill evidence</h2>
+    </div>
+
+    <div class="empty-state evidence-empty" id="evidence-empty">
+      <span class="empty-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#scan-line"/>
+    </svg></span>
+      <h3 id="evidence-empty-title">Ready to compare</h3>
+      <p id="evidence-empty-message">Add both documents or try the example to see which skills have evidence.</p>
+    </div>
+
+    <p class="visually-hidden" id="evidence-status" role="status"></p>
+    <div id="evidence-results" hidden>
+      <div class="kpi-row evidence-scores">
+        <div class="kpi-card kpi-featured">
+          <span class="kpi-label">Skill coverage</span>
+          <strong class="kpi-value" id="evidence-coverage"></strong>
+          <span class="kpi-meta">Job skills named in the resume</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Demonstrated</span>
+          <strong class="kpi-value" id="evidence-demonstrated"></strong>
+          <span class="kpi-meta">Job skills backed by an action</span>
+        </div>
+      </div>
+
+      <p class="muted evidence-method">The check looks for skills from the selected role in the job description. A resume mention with an action verb counts as demonstrated. A mention on its own counts as listed.</p>
+
+      <div class="evidence-results-heading">
+        <h3>By skill</h3>
+        <span class="muted">Open a skill for a viva question</span>
+      </div>
+      <div class="evidence-rows" id="evidence-rows"></div>
+    </div>
+  </section>
+</div>
+    </section>
+
+    <section class="panel" id="panel-improve" role="tabpanel" aria-labelledby="tab-improve" tabindex="0" hidden>
+      <div class="page-head section-hero">
+        <div>
+          <h1>Improve your resume</h1>
+          <p class="subtitle">Find specific edits, explore a suggested rewrite, and see how your ATS score changes.</p>
+        </div>
+        <span class="section-art" aria-hidden="true"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#sparkles"/>
+    </svg></span>
+      </div>
+
+      <div id="improve-empty" class="card empty-state secondary-empty">
+        <span class="empty-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#file-pen-line"/>
+    </svg></span>
+        <h2>Analyze a resume first</h2>
+        <p>Get suggestions based on your resume and target role.</p>
+        <button id="open-analyzer-btn" type="button" class="btn btn-primary">Go to analyzer <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#arrow-right"/>
+    </svg></button>
+      </div>
+
+      <div id="improve-content" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="icon-heading"><span class="heading-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#chart-no-axes-column-increasing"/>
+    </svg></span>Compare ATS scores</h2>
+            <span id="delta-badge" class="badge badge-success" role="status">Projected</span>
+          </div>
+          <div class="compare-grid">
+            <div class="compare-box">
+              <span class="kpi-label">Before</span>
+              <span class="kpi-value" id="cmp-before">0</span>
+              <div class="bar"><div class="bar-fill muted-fill" id="cmp-before-bar" style="width: 0%"></div></div>
+            </div>
+            <div class="compare-arrow" aria-hidden="true"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#arrow-right"/>
+    </svg></div>
+            <div class="compare-box">
+              <span class="kpi-label" id="cmp-after-label">After (Projected)</span>
+              <span class="kpi-value accent-text" id="cmp-after">0</span>
+              <div class="bar"><div class="bar-fill accent-fill" id="cmp-after-bar" style="width: 0%"></div></div>
+            </div>
+          </div>
+
+          <div class="rescore-box">
+            <label for="after-resume-text">Updated resume text</label>
+            <textarea id="after-resume-text" class="textarea" rows="4" placeholder="Paste your updated resume to check its ATS score."></textarea>
+            <button type="button" id="compare-btn" class="btn btn-secondary">
+              <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#refresh-cw"/>
+    </svg>
+              Score updated resume
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2 section-gap">
+          <div class="card">
+            <div class="card-head"><h2>Improvement checklist</h2></div>
+            <div id="suggestions-list" class="stack-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Suggested rewrite</h2>
+              <button type="button" class="btn btn-ghost btn-sm" id="copy-rewrite-btn">
+                <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#copy"/>
+    </svg> Copy
+              </button>
+            </div>
+            <span class="group-label">Summary</span>
+            <p id="improved-summary" class="rewrite-box"></p>
+            <span class="group-label">Sample achievement bullets</span>
+            <ul id="sample-bullets" class="bullet-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-roadmap" role="tabpanel" aria-labelledby="tab-roadmap" tabindex="0" hidden>
+      <div class="page-head section-hero">
+        <div>
+          <h1>Learning roadmap</h1>
+          <p class="subtitle">Build a weekly learning plan for your target role and the time you can set aside.</p>
+        </div>
+        <span class="section-art" aria-hidden="true"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#route"/>
+    </svg></span>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="icon-heading"><span class="heading-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#calendar-days"/>
+    </svg></span>Set your study pace</h2>
+        </div>
+        <div class="roadmap-controls">
+          <div class="form-row compact">
+            <label for="rm-hours">Hours per day</label>
+            <input id="rm-hours" required class="input" type="number" min="0.5" max="8" step="0.5" value="2" />
+          </div>
+          <div class="form-row compact">
+            <label for="rm-weeks">Duration (weeks)</label>
+            <input id="rm-weeks" required class="input" type="number" min="1" max="12" step="1" value="4" />
+          </div>
+          <button type="button" id="generate-roadmap-btn" class="btn btn-primary">
+            <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#arrow-right"/>
+    </svg>
+            Generate roadmap
+          </button>
+          <button type="button" id="send-to-tracker-btn" class="btn btn-secondary" disabled>
+            <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#list-plus"/>
+    </svg>
+            Add to tracker
+          </button>
+        </div>
+      </div>
+
+      <div id="roadmap-meta" class="roadmap-meta" hidden></div>
+      <div id="roadmap-list" class="roadmap-grid section-gap"></div>
+    </section>
+
+    <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" tabindex="0" hidden>
+      <div class="page-head section-hero">
+        <div>
+          <h1>Skills quiz</h1>
+          <p class="subtitle">Practice with questions tailored to your target role and review the answers.</p>
+        </div>
+        <span class="section-art" aria-hidden="true"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#circle-help"/>
+    </svg></span>
+      </div>
+
+      <div class="card quiz-card">
+        <div class="card-head">
+          <h2 class="icon-heading"><span class="heading-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#clipboard-check"/>
+    </svg></span><span id="quiz-title">Test your knowledge</span></h2>
+          <button type="button" id="start-quiz-btn" class="btn btn-primary">
+            <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#play"/>
+    </svg> <span id="start-quiz-label">Start quiz</span>
+          </button>
+        </div>
+        <div id="quiz-body" class="quiz-body">
+          <p class="quiz-intro">Analyze your resume first if you’d like the quiz to cover the skills you’re missing.</p>
+        </div>
+        <div id="quiz-result" class="quiz-result" role="status" hidden></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-tracker" role="tabpanel" aria-labelledby="tab-tracker" tabindex="0" hidden>
+      <div class="page-head section-hero">
+        <div>
+          <h1>Learning tracker</h1>
+          <p class="subtitle">Set a daily goal, add tasks from your roadmap, and check them off as you go.</p>
+        </div>
+        <span class="section-art" aria-hidden="true"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#list-checks"/>
+    </svg></span>
+      </div>
+
+      <div class="grid-tracker">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="icon-heading"><span class="heading-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#list-todo"/>
+    </svg></span>Your tasks</h2>
+            <span class="muted" id="tracker-progress-text">0% complete</span>
+          </div>
+          <div class="bar section-bar"><div class="bar-fill accent-fill" id="tracker-progress-bar" style="width: 0%"></div></div>
+          <form id="tracker-form" class="tracker-form">
+            <label class="visually-hidden" for="tracker-input">New task</label>
+            <input id="tracker-input" maxlength="1000" class="input" type="text" placeholder="e.g., Practice SQL joins" required />
+            <button type="submit" class="btn btn-primary"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#plus"/>
+    </svg>Add task</button>
+          </form>
+          <div id="tracker-list" class="tracker-list"></div>
+        </div>
+
+        <div class="card kpi-card tracker-stats">
+          <span class="kpi-label">Tasks completed</span>
+          <span class="kpi-value" id="tracker-done-count">0</span>
+          <span class="kpi-meta" id="tracker-total-count">of 0 tasks</span>
+          <div class="controls-divider"></div>
+          <label for="daily-goal-hours" class="group-label">Daily study goal (hours)</label>
+          <input id="daily-goal-hours" required class="input" type="number" min="0.5" max="12" step="0.5" value="2" />
+          <button type="button" id="clear-done-btn" class="btn btn-ghost btn-sm">Clear completed</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" tabindex="0" hidden>
+      <div class="page-head section-hero">
+        <div>
+          <h1>Career advisor</h1>
+          <p class="subtitle">Ask about your resume, skills, or interviews by text or voice in your preferred language.</p>
+        </div>
+        <span class="section-art" aria-hidden="true"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#messages-square"/>
+    </svg></span>
+      </div>
+
+      <div class="card chat-card">
+        <div class="chat-head">
+          <div class="cluster">
+            <span class="heading-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#messages-square"/>
+    </svg></span>
+            <span id="chat-lang-badge" class="muted">Language: English</span>
+          </div>
+          <div class="voice-controls">
+            <label class="toggle-inline">
+              <input type="checkbox" id="voice-reply-toggle" checked />
+              <span>Speak replies</span>
+            </label>
+            <button id="voice-settings-btn" type="button" class="btn btn-sm btn-secondary"
+                    aria-expanded="false" aria-controls="voice-settings">
+              <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#sliders-horizontal"/>
+    </svg> Voice settings
+            </button>
+          </div>
+        </div>
+
+        <div class="voice-settings" id="voice-settings" hidden>
+          <div class="form-row">
+            <label for="voice-select">Voice</label>
+            <select id="voice-select" class="input"></select>
+          </div>
+          <div class="form-row">
+            <label for="voice-rate">Speed</label>
+            <select id="voice-rate" class="input">
+              <option value="0.75">0.75×</option>
+              <option value="0.85">0.85×</option>
+              <option value="0.95" selected>0.95×</option>
+              <option value="1">1×</option>
+              <option value="1.1">1.1×</option>
+              <option value="1.25">1.25×</option>
+            </select>
+          </div>
+          <button id="voice-preview" class="btn btn-secondary speech-action" type="button">
+            <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#volume-2"/>
+    </svg><span>Preview</span><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#square"/>
+    </svg><span>Stop</span>
+          </button>
+        </div>
+        <p id="voice-status" class="muted" role="status" hidden></p>
+        <template id="listen-template">
+          <button class="link-btn speech-action" type="button">
+            <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#volume-2"/>
+    </svg><span>Listen</span><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#square"/>
+    </svg><span>Stop</span>
+          </button>
+        </template>
+        <div id="chat-messages" class="chat-messages" role="log" aria-label="Conversation" aria-live="polite">
+          <div class="chat-msg bot" id="chat-greeting">Hello! I&#39;m your SkillAdvisor career coach. Ask me about your ATS score, missing skills, YouTube tutorials, roadmap, or interview prep.</div>
+        </div>
+
+        <div class="quick-prompts">
+          <button type="button" class="chip-btn" data-prompt="How can I improve my ATS score?">Improve ATS score</button>
+          <button type="button" class="chip-btn" data-prompt="What skills am I missing?">Missing skills</button>
+          <button type="button" class="chip-btn" data-prompt="Give me a simple learning roadmap">Learning roadmap</button>
+          <button type="button" class="chip-btn" data-prompt="How should I prepare for the interview?">Interview tips</button>
+        </div>
+
+        <form id="chat-form" class="chat-input-row">
+          <button type="button" id="voice-mic-btn" class="btn-icon mic-btn" aria-label="Speak your question" title="Voice input">
+            <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#mic"/>
+    </svg>
+          </button>
+          <label class="visually-hidden" for="chat-input">Your question</label>
+          <input id="chat-input" class="input" type="text" placeholder="Ask a career question…" autocomplete="off" />
+          <button type="submit" class="btn btn-primary"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="static/images/icons.svg#send"/>
+    </svg>Send</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="static/js/app.js" type="module"></script>
+  <script src="static/js/evidence.js" type="module"></script>
+</body>
+</html>
