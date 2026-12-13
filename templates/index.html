@@ -20,18 +20,13 @@
   <link rel="preload" href="{{ url_for('static', filename='fonts/inter-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/evidence.css') }}" />
 </head>
-<body>
-  {% macro icon(name, classes='') -%}
-    <svg class="lucide {{ classes }}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <use href="{{ url_for('static', filename='images/icons.svg') }}#{{ name }}"/>
-    </svg>
-  {%- endmacro %}
-
+<body data-user="{{ g.user.id }}">
+  {% from "icons.html" import icon %}
   <header class="topbar">
     <div class="container topbar-inner">
-      <a class="brand" href="/">
+      <a class="brand" aria-label="SkillAdvisor dashboard" href="/dashboard" title="Back to dashboard">
         <img src="{{ url_for('static', filename='images/logo-mark.svg') }}" width="34" height="34" alt="" />
         <span>SkillAdvisor</span>
       </a>
@@ -39,6 +34,7 @@
       <nav aria-label="Workspace">
         <div class="tabs" role="tablist" aria-label="Workspace sections">
           <button id="tab-analyzer" class="tab-btn active" type="button" role="tab" data-tab="analyzer" aria-controls="panel-analyzer" aria-selected="true">{{ icon('scan-line') }}Analyzer</button>
+          <button id="tab-evidence" class="tab-btn" type="button" role="tab" data-tab="evidence" aria-controls="panel-evidence" aria-selected="false" tabindex="-1" title="Evidence lab">{{ icon('flask') }}Lab</button>
           <button id="tab-improve" class="tab-btn" type="button" role="tab" data-tab="improve" aria-controls="panel-improve" aria-selected="false" tabindex="-1">{{ icon('sparkles') }}Improve</button>
           <button id="tab-roadmap" class="tab-btn" type="button" role="tab" data-tab="roadmap" aria-controls="panel-roadmap" aria-selected="false" tabindex="-1">{{ icon('route') }}Roadmap</button>
           <button id="tab-quiz" class="tab-btn" type="button" role="tab" data-tab="quiz" aria-controls="panel-quiz" aria-selected="false" tabindex="-1">{{ icon('circle-help') }}Quiz</button>
@@ -48,6 +44,7 @@
       </nav>
 
       <div class="topbar-actions">
+        <a class="btn-icon" href="/dashboard" aria-label="Dashboard" title="Dashboard">{{ icon('grid') }}</a>
         <div class="language-control">
           {{ icon('globe') }}
           <select id="global-language" class="select-compact" aria-label="Preferred language">
@@ -205,6 +202,10 @@
       </div>
     </section>
 
+    <section class="panel" id="panel-evidence" role="tabpanel" aria-labelledby="tab-evidence" tabindex="0" hidden>
+      {% include "evidence.html" %}
+    </section>
+
     <section class="panel" id="panel-improve" role="tabpanel" aria-labelledby="tab-improve" tabindex="0" hidden>
       <div class="page-head section-hero">
         <div>
@@ -289,11 +290,11 @@
         <div class="roadmap-controls">
           <div class="form-row compact">
             <label for="rm-hours">Hours per day</label>
-            <input id="rm-hours" class="input" type="number" min="0.5" max="8" step="0.5" value="2" />
+            <input id="rm-hours" required class="input" type="number" min="0.5" max="8" step="0.5" value="2" />
           </div>
           <div class="form-row compact">
             <label for="rm-weeks">Duration (weeks)</label>
-            <input id="rm-weeks" class="input" type="number" min="1" max="12" step="1" value="4" />
+            <input id="rm-weeks" required class="input" type="number" min="1" max="12" step="1" value="4" />
           </div>
           <button type="button" id="generate-roadmap-btn" class="btn btn-primary">
             {{ icon('arrow-right') }}
@@ -363,7 +364,7 @@
           <span class="kpi-meta" id="tracker-total-count">of 0 tasks</span>
           <div class="controls-divider"></div>
           <label for="daily-goal-hours" class="group-label">Daily study goal (hours)</label>
-          <input id="daily-goal-hours" class="input" type="number" min="0.5" max="12" step="0.5" value="2" />
+          <input id="daily-goal-hours" required class="input" type="number" min="0.5" max="12" step="0.5" value="2" />
           <button type="button" id="clear-done-btn" class="btn btn-ghost btn-sm">Clear completed</button>
         </div>
       </div>
@@ -446,5 +447,6 @@
   </main>
 
   <script src="{{ url_for('static', filename='js/app.js') }}" type="module"></script>
+  <script src="{{ url_for('static', filename='js/evidence.js') }}" type="module"></script>
 </body>
 </html>

@@ -22,16 +22,21 @@ ACTION_VERBS = {
 }
 
 
-def _match_skill(skill: str, text_lower: str) -> bool:
+def find_skill_match(skill: str, text_lower: str) -> re.Match[str] | None:
     terms = SKILL_SYNONYMS.get(skill, [skill.lower()])
     for term in terms:
         if len(term) <= 2 or any(ch in term for ch in ".+#/"):
             pattern = r"(?<![a-z0-9])" + re.escape(term) + r"(?![a-z0-9])"
         else:
             pattern = r"\b" + re.escape(term) + r"\b"
-        if re.search(pattern, text_lower):
-            return True
-    return False
+        match = re.search(pattern, text_lower)
+        if match:
+            return match
+    return None
+
+
+def _match_skill(skill: str, text_lower: str) -> bool:
+    return find_skill_match(skill, text_lower) is not None
 
 
 def _detect_sections(text_lower: str) -> tuple[list[str], list[str]]:

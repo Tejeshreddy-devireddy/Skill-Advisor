@@ -107,6 +107,21 @@ class SkillAdvisorFullTest(unittest.TestCase):
             scored = self.client.post("/api/chat", json=query).get_json()["reply"]
             self.assertIn("0/100", scored)
 
+    def test_input_errors_and_private_responses(self):
+        for path, payload in [
+            ("compare", {"before_score": "no score"}),
+            ("roadmap", {"weeks": 1.5}),
+            ("roadmap", {"hours_per_day": 0}),
+            ("quiz", {"skills": [None]}),
+            ("chat", {"context": []}),
+            ("report/pdf", {"analysis": []}),
+        ]:
+            with self.subTest(path=path):
+                response = self.client.post("/api/" + path, json=payload)
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("error", response.json)
+                self.assertIn("no-store", response.headers["Cache-Control"])
+
     def test_pdf_report_export(self) -> None:
         analysis = self.client.post(
             "/api/analyze",

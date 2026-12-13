@@ -758,8 +758,8 @@ svg { display: block; flex-shrink: 0; }
 .speech-action.playing > :nth-child(-n+2) { display: none; }
 .speech-action.playing svg { fill: currentColor; }
 #voice-preview { min-width: 116px; }
-.chat-msg .speech-action { display: flex; gap: 6px; margin: 6px 0 -4px; min-height: 28px; }
-.chat-msg .speech-action svg { width: 15px; height: 15px; }
+:is(.chat-msg, .viva-question) .speech-action { display: flex; gap: 6px; margin: 6px 0 -4px; min-height: 28px; }
+:is(.chat-msg, .viva-question) .speech-action svg { width: 15px; height: 15px; }
 
 .chat-messages {
   display: flex;
@@ -808,12 +808,12 @@ svg { display: block; flex-shrink: 0; }
   .hero-copy { max-width: 48%; }
 }
 
-@media (max-width: 930px) {
+@media (max-width: 1010px) {
   .topbar { position: static; }
   .topbar-inner { align-items: center; flex-wrap: wrap; gap: 0 10px; padding-top: 9px; }
   .topbar-inner nav { order: 3; width: 100%; margin-top: 8px; border-top: 1px solid var(--border); }
   .tabs { justify-content: space-between; gap: 3px; padding-block: 6px; }
-  .tab-btn { flex: 1 1 0; min-width: 0; }
+  .tab-btn { flex: 1 1 auto; min-width: 0; }
   .main { padding-top: 24px; }
   .panel, .analysis-card { scroll-margin-top: 16px; }
   .analyzer-hero::before { background-position: right -4vw bottom; background-size: 68% auto; }
@@ -830,7 +830,7 @@ svg { display: block; flex-shrink: 0; }
   .hero-copy { max-width: 51%; }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 715px) {
   .voice-controls { width: 100%; justify-content: space-between; gap: 6px; }
   .voice-settings { grid-template-columns: minmax(0, 1fr) auto; padding: 12px; }
   .voice-settings .form-row:first-child { grid-column: 1 / -1; }
@@ -866,7 +866,7 @@ svg { display: block; flex-shrink: 0; }
 @media (max-width: 390px) {
   .brand { gap: 7px; font-size: 1rem; }
   .brand img { width: 30px; height: 30px; }
-  .tabs { margin-inline: -10px; }
+  .tabs { margin-inline: -10px; gap: 0; }
   .tab-btn { flex: 1 1 auto; }
   .card-head h2 { font-size: 1.0625rem; }
   .tracker-form .btn svg, .chat-input-row .btn svg { display: none; }
@@ -877,10 +877,45 @@ svg { display: block; flex-shrink: 0; }
   .language-control .select-compact { width: 96px; padding-left: 8px; }
   .section-art { display: none; }
   .dropzone { padding-inline: 6px; }
-  .tab-btn { font-size: 0.65625rem; }
+  .tab-btn { font-size: 0.625rem; padding-inline: 0; }
   .role-control .input { font-size: 0.8125rem; padding-right: 25px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+@media (max-width: 400px) {
+  .topbar-inner .brand span { display: none; }
+}
+
+/* Keep workspace controls easy to tap on touch screens. */
+@media (max-width: 715px) {
+  .topbar-inner .tabs {display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:4px; margin:0}
+  .tabs .tab-btn:nth-child(5) {grid-column-start:2}
+  .tabs .tab-btn {grid-column-end:span 2;flex-direction:row; min-height:42px; gap:5px; font-size:.8rem}
+  .input, .textarea {font-size:16px}
+  .btn,.btn-icon,.link-btn,.chip-btn,.resume-mode,.quiz-opt {min-height:44px}
+  .chat-msg .speech-action,.yt-link {min-height:36px}
+  .yt-link {display:inline-flex;align-items:center}
+  .roadmap-controls .btn {width:100%}
+  .quiz-q {padding:12px}
+  .quiz-q-title,.quiz-opt span,.week-card {overflow-wrap:anywhere}
+}
+@media (max-width: 445px) {
+  .tabs .tab-btn {flex-direction:column;font-size:.76rem;gap:2px;min-height:49px}
+  .tracker-form,.chat-input-row {gap:6px}
+  .chat-input-row .btn {padding-inline:12px}
+  .input,.textarea {padding-inline:10px}
+  .role-control .input {padding-inline:35px 24px;font-size:.875rem}
+}
+.btn[aria-busy="true"] {cursor:progress}
+.btn[aria-busy="true"] svg {display:none}
+.btn[aria-busy="true"]::before {
+  content:"";width:14px;height:14px;border:2px solid currentColor;
+  border-right-color:transparent;border-radius:50%;
+}
+@media(prefers-reduced-motion:no-preference) {
+  .btn[aria-busy="true"]::before {animation:workspace-spin .7s linear infinite}
+  @keyframes workspace-spin {to {transform:rotate(360deg)}}
 }

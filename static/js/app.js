@@ -43,6 +43,7 @@ Projects
 Education
 B.Tech in Computer Science & Engineering, 2026`;
 
+  const storageKey = key => key.replace(/^sa-/, `sa-${document.body.dataset.user}-`);
   const state = {
     analysis: null,
     resumeMode: "file",
@@ -60,7 +61,7 @@ B.Tech in Computer Science & Engineering, 2026`;
 
   function loadJSON(key, fallback) {
     try {
-      const raw = localStorage.getItem(key);
+      const raw = localStorage.getItem(storageKey(key));
       return raw ? JSON.parse(raw) : fallback;
     } catch (_e) {
       return fallback;
@@ -69,7 +70,7 @@ B.Tech in Computer Science & Engineering, 2026`;
 
   function saveJSON(key, value) {
     try {
-      localStorage.setItem(key, JSON.stringify(value));
+      localStorage.setItem(storageKey(key), JSON.stringify(value));
     } catch (_e) {}
   }
 
@@ -153,6 +154,7 @@ B.Tech in Computer Science & Engineering, 2026`;
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       setTabSelected(btn, btn.dataset.tab === tabName);
     });
+    history.replaceState(null, "", "#" + tabName);
     window.scrollTo(0, 0);
   }
 
@@ -351,7 +353,16 @@ B.Tech in Computer Science & Engineering, 2026`;
         return;
       }
 
+      if (state.roadmap && (state.roadmap.role !== data.role || state.roadmap.language !== data.language ||
+          JSON.stringify(state.analysis?.missing_core) !== JSON.stringify(data.missing_core))) {
+        state.roadmap = null;
+        saveJSON("sa-roadmap", null);
+        $("roadmap-list").replaceChildren();
+        $("roadmap-meta").hidden = true;
+        $("send-to-tracker-btn").disabled = true;
+      }
       state.analysis = data;
+      if (state.roadmap) state.roadmapAnalysis = data;
       saveJSON("sa-last-analysis", data);
       renderAnalysis(data);
       renderImprovements(data);
@@ -511,6 +522,7 @@ B.Tech in Computer Science & Engineering, 2026`;
      3. Personalized Learning Roadmap
      ------------------------------------------------------------------------ */
   async function runRoadmap() {
+    if (!$("rm-hours").reportValidity() || !$("rm-weeks").reportValidity()) return;
     const analysis = state.analysis;
     const missing = analysis ? analysis.missing_core : [];
     const role = analysis ? analysis.role : getRole();
@@ -527,26 +539,35 @@ B.Tech in Computer Science & Engineering, 2026`;
         }),
       });
       const data = await resp.json();
-      state.roadmap = data;
-      state.roadmapAnalysis = analysis;
-      $("send-to-tracker-btn").disabled = false;
-
-      const meta = $("roadmap-meta");
-      meta.hidden = false;
-      meta.textContent = `${data.role} · ${data.weeks} weeks · ${data.hours_per_day} hrs/day · ~${data.total_hours} total hours (${data.language_name})`;
-
-      $("roadmap-list").innerHTML = data.schedule
-        .map(
-          (wk) => `<div class="card week-card">
-            <h3>Week ${wk.week}: ${escapeHtml(wk.focus)}</h3>
-            <div class="week-hours">~${wk.hours} study hours</div>
-            <ul>${wk.tasks.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>
-          </div>`
-        )
-        .join("");
+      if (!resp.ok) throw new Error("Roadmap unavailable");
+      if (analysis !== state.analysis) return;
+      saveJSON("sa-roadmap", data);
+      renderRoadmap(data, analysis);
     } catch (_e) {
       showNotice("Could not generate roadmap.", true);
     }
+  }
+
+  function renderRoadmap(data, analysis) {
+    $("rm-hours").value = data.hours_per_day;
+    $("rm-weeks").value = data.weeks;
+    state.roadmap = data;
+    state.roadmapAnalysis = analysis;
+    $("send-to-tracker-btn").disabled = false;
+
+    const meta = $("roadmap-meta");
+    meta.hidden = false;
+    meta.textContent = `${data.role} · ${data.weeks} weeks · ${data.hours_per_day} hrs/day · ~${data.total_hours} total hours (${data.language_name})`;
+
+    $("roadmap-list").innerHTML = data.schedule
+      .map(
+        (wk) => `<div class="card week-card">
+          <h3>Week ${wk.week}: ${escapeHtml(wk.focus)}</h3>
+          <div class="week-hours">~${wk.hours} study hours</div>
+          <ul>${wk.tasks.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>
+        </div>`
+      )
+      .join("");
   }
 
   function sendRoadmapToTracker() {
@@ -623,6 +644,7 @@ B.Tech in Computer Science & Engineering, 2026`;
       exp.textContent = `${isRight ? "Correct." : `Incorrect (Answer: ${q.options[q.answer]}).`} ${q.explanation}`;
     });
     const pct = Math.round((score / state.quizQuestions.length) * 100);
+    saveJSON("sa-quiz", {score, total: state.quizQuestions.length});
     const res = $("quiz-result");
     res.hidden = false;
     res.textContent = `Score: ${score} / ${state.quizQuestions.length} (${pct}%) — ${pct >= 75 ? "Great mastery!" : "Review the explanations and revisit the YouTube tutorials."}`;
@@ -807,6 +829,30 @@ B.Tech in Computer Science & Engineering, 2026`;
     initTabs();
     initResumeInput();
     initLanguageSync();
+    // Viva prompts use the English voice, even when chat is in another language.
+    $("evidence-rows").addEventListener("toggle", ({ target }) => {
+      const question = target.querySelector(".viva-question");
+      if (!question) return;
+      if (target.open && !question.querySelector("button")) speech.attach(question, "en");
+      if (!target.open && question.querySelector(".playing")) speech.stop();
+    }, true);
+    $("evidence-form").addEventListener("submit", () => speech.stop());
+    $("evidence-form").addEventListener("input", () => speech.stop());
+    function openLinkedTab() {
+      const tab = location.hash.slice(1);
+      if (tab === "report" || tab === "tutorials") {
+        switchTab("analyzer");
+        const report = tab === "report";
+        if (!state.analysis) {
+          showNotice(report ? "Analyze a resume to unlock the PDF report." : "Analyze a resume to see recommended tutorials.");
+          return;
+        }
+        const target = $(report ? "export-pdf-btn" : "youtube-list");
+        target.scrollIntoView({ block: "center" });
+        if (report) target.focus({ preventScroll: true });
+      } else if (document.getElementById("tab-" + tab)) switchTab(tab);
+    }
+    window.addEventListener("hashchange", openLinkedTab);
     initVoiceInput();
     renderTracker();
 
@@ -822,12 +868,37 @@ B.Tech in Computer Science & Engineering, 2026`;
       renderImprovements(last);
     }
 
+    const goal = $("daily-goal-hours");
+    goal.value = loadJSON("sa-goal", 2);
+    goal.addEventListener("change", () => {
+      if (!goal.reportValidity()) return;
+      saveJSON("sa-goal", goal.valueAsNumber);
+      if (!state.roadmap) $("rm-hours").value = Math.min(goal.valueAsNumber, 8);
+      showNotice("Daily study goal saved.");
+    });
+    $("rm-hours").value = Math.min(goal.valueAsNumber, 8);
+    const plan = loadJSON("sa-roadmap", null);
+    if (plan?.schedule && (!state.analysis || plan.role === state.analysis.role)) renderRoadmap(plan, state.analysis);
+    openLinkedTab();
     $("analyze-btn").addEventListener("click", () => runAnalyze(true));
-    $("compare-btn").addEventListener("click", runCompare);
-    $("generate-roadmap-btn").addEventListener("click", runRoadmap);
+    function bindAction(id, action) {
+      const button = $(id);
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        try {
+          await action();
+        } finally {
+          button.removeAttribute("aria-busy");
+          button.disabled = false;
+        }
+      });
+    }
+    bindAction("compare-btn", runCompare);
+    bindAction("generate-roadmap-btn", runRoadmap);
     $("send-to-tracker-btn").addEventListener("click", sendRoadmapToTracker);
-    $("start-quiz-btn").addEventListener("click", startQuiz);
-    $("export-pdf-btn").addEventListener("click", exportPdf);
+    bindAction("start-quiz-btn", startQuiz);
+    bindAction("export-pdf-btn", exportPdf);
 
     $("copy-rewrite-btn").addEventListener("click", async () => {
       const summary = $("improved-summary").textContent;

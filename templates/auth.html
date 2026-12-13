@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% set join = mode == 'signup' %}
+{% block title %}{{ 'Create account' if join else 'Sign in' }} · SkillAdvisor{% endblock %}
+{% block content %}
+<main class="container auth-main">
+  <div class="auth-shell">
+    <aside class="auth-scene">
+      <span class="auth-tag">{{ icon('route') }} SkillAdvisor</span>
+      <h2>From first draft<br>to <em>first interview.</em></h2>
+      <p>Match your resume to a role, practice your answers and track what you learn along the way.</p>
+    </aside>
+    <form method="post" class="auth-form">
+      <h1>{{ 'Create your account' if join else 'Welcome back' }}</h1>
+      <p>{{ 'Start building your personal learning plan.' if join else 'Sign in to continue to your dashboard.' }}</p>
+      {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if join %}
+      <label>Full name<input class="input" required name="name" autocomplete="name" value="{{ name or '' }}" placeholder="Your name" maxlength="80"></label>
+      {% endif %}
+      <label>Email address<input class="input" required type="email" name="email" autocomplete="email" value="{{ email or '' }}" placeholder="you@example.com"></label>
+      <label for="password">Password</label>
+      <div class="pass-field">
+        <input class="input" required type="password" name="password" id="password" autocomplete="{{ 'new-password' if join else 'current-password' }}" placeholder="{{ 'At least 8 characters' if join else 'Enter your password' }}" {% if join %}minlength="8"{% endif %}>
+        <button type="button" class="link-btn" aria-controls="password" id="reveal">Show</button>
+      </div>
+      <button class="btn btn-primary btn-full">{{ 'Create account' if join else 'Sign in' }} {{ icon('arrow-right') }}</button>
+      <p class="auth-switch">
+        {% if join %}Already have an account? <a href="/login">Sign in</a>
+        {% else %}New to SkillAdvisor? <a href="/signup">Create an account</a>{% endif %}
+      </p>
+    </form>
+  </div>
+</main>
+<script>
+  const reveal = document.getElementById('reveal');
+  const password = document.getElementById('password');
+  reveal.onclick = () => {
+    const show = password.type === 'password';
+    password.type = show ? 'text' : 'password';
+    reveal.textContent = show ? 'Hide' : 'Show';
+  };
+</script>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}SkillAdvisor | Plan your next career move{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/landing.css">{% endblock %}
+{% block content %}
+{% set start = '/dashboard' if g.user else '/signup' %}
+<div class="landing">
+  <section class="landing-hero" aria-labelledby="landing-title">
+    <div class="container landing-hero-grid">
+      <div class="landing-pitch">
+        <p class="landing-kicker"><span></span> 8 CAREER PATHS · 6 LANGUAGES</p>
+        <h1 id="landing-title">Know your skills.<br><em>See what’s next.</em></h1>
+        <p class="landing-lead">Match your résumé to a role, find skill gaps and build a weekly learning plan.</p>
+        <div class="landing-actions">
+          <a class="btn btn-primary landing-primary" href="{{ start }}">{{ 'Open dashboard' if g.user else 'Get started' }} {{ icon('arrow-right') }}</a>
+          <a class="landing-text-link" href="#how">See how it works {{ icon('chevron-down') }}</a>
+        </div>
+      </div>
+      <div class="landing-preview" aria-label="Sample résumé analysis for a full-stack developer role">
+        <div class="preview-landscape"></div>
+        <span class="preview-label"><span></span> SAMPLE ANALYSIS</span>
+        <div class="preview-window">
+          <div class="preview-header">
+            <span class="preview-icon">{{ icon('scan-search') }}</span>
+            <div><strong>Résumé analysis</strong><small>Full-Stack Developer</small></div>
+            <span class="preview-status">✓ Complete</span>
+          </div>
+          <div class="preview-results">
+            <div class="preview-score">
+              <div class="preview-ring"><span><b>78</b><small>/ 100</small></span></div>
+              <strong>ATS score</strong>
+            </div>
+            <div class="preview-skills">
+              <strong>Skill evidence</strong>
+              <div><span>Python</span><small class="is-evidenced">Demonstrated</small></div>
+              <div><span>React</span><small class="is-mentioned">Listed</small></div>
+              <div><span>Docker</span><small class="is-missing">Missing</small></div>
+            </div>
+          </div>
+        </div>
+        <div class="preview-next">
+          <span class="preview-icon">{{ icon('route') }}</span>
+          <div><strong>Your next step</strong><small>Start with Docker fundamentals</small></div>
+          {{ icon('arrow-right') }}
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="landing-features" id="features" aria-labelledby="features-title">
+    <div class="container">
+      <div class="landing-section-heading">
+        <p class="landing-kicker">THE TOOLKIT</p>
+        <h2 id="features-title">Explore your career tools</h2>
+      </div>
+      <div class="landing-feature-grid">
+        {% from "tools.html" import tools %}
+        {% for tab, label, symbol, tone, copy, detail in tools %}
+        <a class="landing-feature" href="{{ '/workspace#' ~ tab if g.user else '/signup' }}" data-detail="{{ detail }}" data-title="{{ label }}" aria-haspopup="dialog">
+          <span class="landing-feature-icon">{{ icon(symbol) }}</span>
+          <span class="tool-name">{{ label }} {{ icon('arrow-right') }}</span>
+          <span class="tool-copy">{{ copy }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  <section class="landing-how" id="how" aria-labelledby="how-title">
+    <div class="container">
+      <div class="landing-section-heading">
+        <p class="landing-kicker">HOW IT WORKS</p>
+        <h2 id="how-title">From résumé to learning plan.</h2>
+      </div>
+      <ol class="landing-steps">
+        <li><span>01</span><h3>Choose a target role</h3><p>Upload your résumé or paste its text, then select the role you’re working toward.</p></li>
+        <li><span>02</span><h3>See where you stand</h3><p>Review your ATS score and skill gaps. Add a job description in Evidence Lab for a closer look.</p></li>
+        <li><span>03</span><h3>Build your next skill</h3><p>Create a plan around your available time, then use tutorials, quizzes, and the tracker to follow it.</p></li>
+      </ol>
+    </div>
+  </section>
+  <section class="landing-faq container" id="faq" aria-labelledby="faq-title">
+    <div class="landing-section-heading">
+      <p class="landing-kicker">FAQ</p>
+      <h2 id="faq-title">A few things to know.</h2>
+    </div>
+    <div class="landing-questions">
+      <details><summary>Which résumé formats can I use? {{ icon('plus') }}</summary><p>Upload a PDF, DOCX, or TXT file, or paste your résumé directly into the analyzer.</p></details>
+      <details><summary>What does the ATS score measure? {{ icon('plus') }}</summary><p>It combines four categories on a 100-point scale: keywords and skills, structure and sections, quantified impact, and formatting and contact details.</p></details>
+      <details><summary>Can I analyze a specific job description? {{ icon('plus') }}</summary><p>Yes. Evidence Lab compares your résumé with the job description and surfaces sentences that support the skills it finds.</p></details>
+      <details><summary>Which languages are available? {{ icon('plus') }}</summary><p>The tutorial links and career advisor support English, Telugu, Hindi, Tamil, Malayalam, and Kannada. Voice availability depends on your browser and device.</p></details>
+    </div>
+  </section>
+  <div class="landing-end container">
+    <div><h2>Ready for your next step?</h2><p>Start with your résumé and a role in mind.</p></div>
+    <a class="btn btn-primary landing-primary" href="{{ start }}">{{ 'Open dashboard' if g.user else 'Get started' }} {{ icon('arrow-right') }}</a>
+  </div>
+  <footer class="landing-footer">
+    <div class="container"><a class="landing-brand" href="/"><img src="/static/images/logo-mark.svg" width="28" height="28" alt="">SkillAdvisor</a><span>An academic career development project</span><a href="#landing-title">Back to top ↑</a></div>
+  </footer>
+</div>
+{% endblock %}

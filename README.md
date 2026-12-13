@@ -14,6 +14,20 @@ A complete, clean full-stack web application built with **Flask**, **HTML/CSS/Ja
 8. **Multilingual Text & Voice Chatbot** — Ask questions by typing or speaking (Web Speech API) and hear spoken replies in your chosen language (EN, TE, HI, TA, ML, KN).
 9. **Downloadable Career Report (PDF)** — Export ATS scores, skill gaps, improvements, YouTube links, and roadmap as a formatted PDF.
 10. **Daily Learning Tracker** — Import roadmap tasks or add custom goals, track completion percentage, persisted in `localStorage`.
+11. **Evidence lab** — Compare a resume with a specific job description, inspect the supporting sentences, and practice viva questions for each skill.
+
+## Classroom demonstration
+
+In **Lab**, select Full-Stack Developer and use the job description “We need Python, React and Docker.” Try these two versions of the same resume.
+
+| Resume | Keyword coverage | Skills with action verbs |
+| --- | --- | --- |
+| Skills include Python and React. | 67% | 0 of 3 |
+| Built a dashboard using Python and React. | 67% | 2 of 3 |
+
+Both versions name the same skills. Only the second describes a project. Docker stays missing in both cases.
+
+The denominator is the set of skills in the selected role’s catalog that the job description mentions. The lab matches English keywords and synonyms, then checks for an action verb in the same sentence or bullet. This rule can miss unfamiliar wording or misread negation. A matching sentence is a starting point for a viva question, not proof of proficiency.
 
 ## Run Locally (macOS)
 
@@ -47,3 +61,9 @@ cp .env.example .env
 python -m unittest discover -s tests -v
 node --test tests/speech.test.mjs
 ```
+
+### Accounts and dashboard
+
+Open the home page and choose **Get started**. Sign up to open the dashboard, then select a tool to enter the workspace. The local SQLite account database is created automatically in `instance/`. Analysis results, roadmaps, study goals, quiz scores and tracker tasks are saved separately for each account in the current browser. They do not sync between devices. The stateless analysis APIs remain accessible independently of the signed-in pages.
+
+By default a server restart signs users out. For persistent sessions set a private random `SECRET_KEY` in the environment. For HTTPS deployment, enable `SESSION_COOKIE_SECURE=true` and disable Flask debug mode.

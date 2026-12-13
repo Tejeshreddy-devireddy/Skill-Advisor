@@ -14,26 +14,82 @@ from __future__ import annotations
 
 import io
 import os
+import math
 from datetime import date
 
 from flask import Flask, jsonify, render_template, request, send_file
 
+from accounts import account_required, init_accounts
 from config import Config
+from werkzeug.utils import secure_filename
 from data.quiz_bank import build_quiz
 from data.roles_skills import LANGUAGES, ROLE_SKILLS
 from services.analyzer import analyze_resume
 from services.chatbot import TEMPLATES, generate_chat_reply
+from services.evidence import compare_skill_evidence
 from services.pdf_report import build_career_report_pdf
 from services.resume_parser import extract_text_from_upload
 from services.roadmap import generate_roadmap
 
 
-def create_app() -> Flask:
+def create_app(test_config: dict | None = None) -> Flask:
     app = Flask(__name__)
     app.config.from_object(Config)
+    if test_config is not None:
+        app.config.update(test_config)
+    init_accounts(app)
+
+    @app.after_request
+    def response_defaults(response):
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["X-Frame-Options"] = "SAMEORIGIN"
+        if request.path.startswith("/api/"):
+            response.cache_control.no_store = True
+        return response
+
+    @app.before_request
+    def validate_api_input():
+        if request.method != "POST" or not request.path.startswith("/api/"):
+            return
+        if request.endpoint == "api_analyze" and request.mimetype == "multipart/form-data":
+            return
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify(error="Expected a JSON object."), 400
+        for key in ("role", "language", "resume_text", "job_text", "after_text", "message"):
+            if key in data and not isinstance(data[key], str):
+                return jsonify(error=f"Invalid {key}."), 400
+        context = data.get("context", {})
+        if not isinstance(context, dict):
+            return jsonify(error="Invalid context."), 400
+        for skills in (data.get("skills", []), data.get("missing_skills", []), context.get("missing_skills", [])):
+            if not isinstance(skills, list) or len(skills) > 100 or not all(
+                isinstance(skill, str) and len(skill) <= 128 for skill in skills
+            ):
+                return jsonify(error="Invalid skill list."), 400
+        for key, low, high in (("hours_per_day", 0.5, 8), ("weeks", 1, 12),
+                               ("before_score", 0, 100), ("limit", 1, 30)):
+            if key not in data:
+                continue
+            value = data[key]
+            if type(value) not in (int, float) or not low <= value <= high or not math.isfinite(value):
+                return jsonify(error=f"{key} must be between {low} and {high}."), 400
+            if key != "hours_per_day" and value != int(value):
+                return jsonify(error=f"{key} must be a whole number."), 400
 
     @app.route("/")
     def index():
+        return render_template("landing.html")
+
+    @app.route("/dashboard")
+    @account_required
+    def dashboard():
+        return render_template("dashboard.html")
+
+    @app.route("/workspace")
+    @account_required
+    def workspace():
         return render_template(
             "index.html",
             roles=list(ROLE_SKILLS.keys()),
@@ -87,6 +143,29 @@ def create_app() -> Flask:
 
         result = analyze_resume(resume_text=resume_text, role=role, lang_code=lang)
         return jsonify(result)
+
+    @app.route("/api/evidence", methods=["POST"])
+    def api_evidence():
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"error": "Send a JSON object with role, resume_text, and job_text."}), 400
+
+        role = data.get("role")
+        if not isinstance(role, str) or role.strip() not in ROLE_SKILLS:
+            return jsonify({"error": "Select a supported target role."}), 400
+
+        resume_text = data.get("resume_text")
+        if not isinstance(resume_text, str) or not resume_text.strip():
+            return jsonify({"error": "Paste your resume text."}), 400
+
+        job_text = data.get("job_text")
+        if not isinstance(job_text, str) or not job_text.strip():
+            return jsonify({"error": "Paste the job description."}), 400
+
+        if max(len(resume_text), len(job_text)) > 30_000:
+            return jsonify({"error": "Keep each text field within 30,000 characters."}), 400
+
+        return jsonify(compare_skill_evidence(role.strip(), resume_text, job_text))
 
     @app.route("/api/compare", methods=["POST"])
     def api_compare():
@@ -150,9 +229,14 @@ def create_app() -> Flask:
     @app.route("/api/report/pdf", methods=["POST"])
     def api_report_pdf():
         data = request.get_json(silent=True) or {}
-        pdf_bytes = build_career_report_pdf(data)
+        if not isinstance(data.get("analysis"), dict) or not data["analysis"]:
+            return jsonify(error="Analyze a resume before downloading a report."), 400
+        try:
+            pdf_bytes = build_career_report_pdf(data)
+        except (ValueError, TypeError, AttributeError, KeyError, IndexError):
+            return jsonify(error="Invalid report data."), 400
         role_slug = str((data.get("analysis") or {}).get("role", "career")).lower().replace(" ", "-").replace("/", "-")
-        filename = f"skilladvisor-{role_slug}-{date.today().isoformat()}.pdf"
+        filename = f"skilladvisor-{secure_filename(role_slug)[:64]}-{date.today().isoformat()}.pdf"
         return send_file(
             io.BytesIO(pdf_bytes),
             mimetype="application/pdf",

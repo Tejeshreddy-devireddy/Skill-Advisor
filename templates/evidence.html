@@ -1,0 +1,80 @@
+<div class="page-head section-hero">
+  <div>
+    <h1>Evidence Lab</h1>
+    <p class="subtitle">See which job skills your resume demonstrates and rehearse how to discuss them.</p>
+  </div>
+  <span class="section-art" aria-hidden="true">{{ icon('clipboard-check') }}</span>
+</div>
+
+<div class="evidence-grid">
+  <form class="card evidence-form" id="evidence-form">
+    <div class="card-head">
+      <h2 class="icon-heading"><span class="heading-icon">{{ icon('file-text') }}</span>Compare your documents</h2>
+      <button class="link-btn" id="evidence-example" type="button">Try an example</button>
+    </div>
+
+    <div class="form-row">
+      <label for="evidence-role">Target role</label>
+      <div class="role-control">
+        {{ icon('briefcase-business') }}
+        <select class="input" id="evidence-role" name="role">
+          {% for role in roles %}
+          <option value="{{ role }}">{{ role }}</option>
+          {% endfor %}
+        </select>
+        {{ icon('chevron-down', 'select-chevron') }}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label for="evidence-resume">Resume text</label>
+      <textarea class="textarea" id="evidence-resume" name="resume_text" rows="6" maxlength="30000" required placeholder="Paste your resume or relevant experience."></textarea>
+    </div>
+
+    <div class="form-row">
+      <label for="evidence-job">Job description</label>
+      <textarea class="textarea" id="evidence-job" name="job_text" rows="4" maxlength="30000" required placeholder="Paste the responsibilities and required skills."></textarea>
+    </div>
+
+    <p class="resume-feedback" id="evidence-error" role="alert" hidden></p>
+    <button class="btn btn-primary btn-full" id="evidence-submit" type="submit">
+      {{ icon('scan-search') }} <span id="evidence-submit-label">Check skill evidence</span>
+    </button>
+  </form>
+
+  <section class="card evidence-report" aria-labelledby="evidence-report-title">
+    <div class="card-head">
+      <h2 class="icon-heading" id="evidence-report-title"><span class="heading-icon">{{ icon('chart-no-axes-column-increasing') }}</span>Skill evidence</h2>
+    </div>
+
+    <div class="empty-state evidence-empty" id="evidence-empty">
+      <span class="empty-icon">{{ icon('scan-line') }}</span>
+      <h3 id="evidence-empty-title">Ready to compare</h3>
+      <p id="evidence-empty-message">Add both documents or try the example to see which skills have evidence.</p>
+    </div>
+
+    <p class="visually-hidden" id="evidence-status" role="status"></p>
+    <div id="evidence-results" hidden>
+      <div class="kpi-row evidence-scores">
+        <div class="kpi-card kpi-featured">
+          <span class="kpi-label">Skill coverage</span>
+          <strong class="kpi-value" id="evidence-coverage"></strong>
+          <span class="kpi-meta">Job skills named in the resume</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Demonstrated</span>
+          <strong class="kpi-value" id="evidence-demonstrated"></strong>
+          <span class="kpi-meta">Job skills backed by an action</span>
+        </div>
+      </div>
+
+      <p class="muted evidence-method">The check looks for skills from the selected role in the job description. A resume mention with an action verb counts as demonstrated. A mention on its own counts as listed.</p>
+
+      <div class="evidence-results-heading">
+        <h3>By skill</h3>
+        <span class="muted">Open a skill for a viva question</span>
+      </div>
+      <div class="evidence-rows" id="evidence-rows"></div>
+    </div>
+  </section>
+</div>

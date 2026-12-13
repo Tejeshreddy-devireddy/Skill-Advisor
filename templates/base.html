@@ -1,0 +1,57 @@
+{% from "icons.html" import icon %}
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}SkillAdvisor · Career planning for students{% endblock %}</title>
+  <link rel="icon" href="/static/images/logo-mark.svg">
+  <link rel="stylesheet" href="/static/css/fonts.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/site.css">
+  {% block styles %}{% endblock %}
+  <link rel="stylesheet" href="/static/css/motion.css">
+  <script src="/static/js/site.js" defer></script>
+</head>
+<body>
+<div class="page-progress" aria-hidden="true"></div>
+<header class="topbar">
+  <div class="container site-header">
+    <a href="/" class="brand"><img src="/static/images/logo-mark.svg" width="36" height="36" alt="">SkillAdvisor</a>
+    {% if request.path == '/' %}
+    <nav class="site-links" aria-label="Explore">
+      <a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">FAQ</a>
+    </nav>
+    {% endif %}
+    <div class="site-actions">
+    {% if g.user %}
+      {% if request.path == '/' %}<a href="/dashboard" class="btn btn-primary">Dashboard</a>
+      {% else %}<a href="/workspace" class="link-btn">Workspace {{ icon('arrow-right') }}</a>{% endif %}
+      <form method="post" action="/logout">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-secondary btn-sm">Sign out</button>
+      </form>
+    {% elif mode == 'login' %}<a class="link-btn" href="/signup">Create account</a>
+    {% elif mode == 'signup' %}<a class="link-btn" href="/login">Sign in</a>
+    {% else %}
+      <a class="link-btn" href="/login">Sign in</a>
+      <a class="btn btn-primary" href="/signup">Get started {{ icon('arrow-right') }}</a>
+    {% endif %}
+    </div>
+  </div>
+</header>
+{% block content %}{% endblock %}
+{% if request.path in ['/', '/dashboard'] %}
+<dialog id="tool-dialog" aria-labelledby="tool-title">
+  <div class="tool-banner"><span class="heading-icon"></span>
+    <button type="button" class="btn-icon" aria-label="Close preview" autofocus>{{ icon('x') }}</button>
+  </div>
+  <div class="tool-content">
+    <h2 id="tool-title"></h2>
+    <p id="tool-description"></p>
+    <a class="btn btn-primary" id="tool-open">{{ 'Open in workspace' if g.user else 'Get started' }} {{ icon('arrow-right') }}</a>
+  </div>
+</dialog>
+{% endif %}
+</body>
+</html>

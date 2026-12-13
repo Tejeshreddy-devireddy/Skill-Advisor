@@ -1,0 +1,41 @@
+.site-header,.site-actions,.site-links {display:flex; align-items:center}
+.site-header {min-height:76px; justify-content:space-between; gap:15px}
+.site-links {gap:34px; font-size:14px; font-weight:550; color:var(--text-secondary)}
+.site-links a:hover,.auth-switch a {color:var(--accent)}
+.site-actions {gap:22px}
+.site-actions .link-btn {gap:6px; font-size:14px}
+.site-actions .btn {min-height:39px}
+.site-actions svg {width:16px}
+.auth-main {min-height:calc(100svh - 77px);display:grid;place-items:center;padding-block:38px}
+.auth-shell {display:grid;grid-template-columns:1fr 1.04fr;max-width:1010px;width:100%;background:white;border:1px solid var(--border);border-radius:26px;overflow:hidden;box-shadow:0 20px 65px #143b2910}
+.auth-scene {background:#e5f4ed url(../images/summit.svg) right -95px bottom / auto 210px no-repeat;padding:50px 40px 220px;color:#123e32}
+.auth-tag {display:flex;align-items:center;gap:9px;font-weight:650;color:var(--accent)}
+.auth-scene h2 {font-size:clamp(34px,4vw,50px);letter-spacing:-.055em;line-height:1.09;margin:36px 0 20px}
+.auth-scene em {font-family:Georgia,serif;font-weight:400;color:var(--accent)}
+.auth-scene p {max-width:34ch;line-height:1.7}
+.auth-form {align-self:center;padding:48px clamp(26px,5vw,66px)}
+.auth-form h1 {font-size:clamp(26px,3vw,34px);letter-spacing:-.045em}
+.auth-form p {color:var(--text-muted);margin-top:10px;font-size:14px}
+.auth-form label {display:block;margin-top:21px;font-size:14px;font-weight:600}
+.auth-form input {margin-top:7px;height:47px;font-weight:400}
+.pass-field {position:relative}
+.pass-field input {padding-right:65px}
+.pass-field button {position:absolute;right:14px;bottom:7px}
+.auth-form .btn {margin:26px 0 8px;min-height:48px}
+.auth-switch {text-align:center}
+.auth-switch a {font-weight:650}
+.auth-form .auth-error {color:var(--danger);background:var(--danger-bg);padding:10px;border-radius:9px}
+@media(max-width:800px){
+ .site-links,.auth-scene {display:none}
+ .auth-shell {grid-template-columns:1fr;max-width:475px}
+ .auth-main {align-items:start}
+}
+@media(max-width:500px){
+ .site-header {min-height:64px;gap:5px;padding-inline:12px}
+ .site-header .brand {font-size:16px;gap:6px}
+ .site-header img {width:28px;height:28px}
+ .site-actions {gap:10px}
+ .site-actions .btn,.site-actions .link-btn {font-size:12px;padding-inline:6px}
+ .site-actions svg {display:none}
+ .auth-form {padding:30px 21px}
+}

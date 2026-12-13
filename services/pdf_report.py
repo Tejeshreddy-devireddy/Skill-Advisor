@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+from html import escape
 from datetime import date
 from typing import Any
 
@@ -19,8 +20,22 @@ from reportlab.platypus import (
 )
 
 
+def _report_text(value, depth=0):
+    """ReportLab parses paragraph markup. Only the template may supply markup."""
+    if depth > 10:
+        raise ValueError("Report nesting exceeds the expected structure.")
+    if isinstance(value, str):
+        return escape(value)
+    if isinstance(value, list):
+        return [_report_text(item, depth + 1) for item in value]
+    if isinstance(value, dict):
+        return {key: _report_text(item, depth + 1) for key, item in value.items()}
+    return value
+
+
 def build_career_report_pdf(payload: dict[str, Any]) -> bytes:
     """Render an executive-grade Career Report PDF and return its bytes."""
+    payload = _report_text(payload)
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(
         buffer,
@@ -37,7 +52,7 @@ def build_career_report_pdf(payload: dict[str, Any]) -> bytes:
         "SATitle",
         parent=styles["Heading1"],
         fontSize=20,
-        textColor=colors.HexColor("#0F172A"),
+        textColor=colors.HexColor("#163D32"),
         spaceAfter=4,
     )
     subtitle_style = ParagraphStyle(
@@ -51,7 +66,7 @@ def build_career_report_pdf(payload: dict[str, Any]) -> bytes:
         "SAH2",
         parent=styles["Heading2"],
         fontSize=13,
-        textColor=colors.HexColor("#0F172A"),
+        textColor=colors.HexColor("#163D32"),
         spaceBefore=12,
         spaceAfter=6,
     )
@@ -92,14 +107,14 @@ def build_career_report_pdf(payload: dict[str, Any]) -> bytes:
     summary_table.setStyle(
         TableStyle(
             [
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0F172A")),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#163D32")),
                 ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
                 ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
                 ("FONTSIZE", (0, 0), (-1, 0), 8.5),
                 ("BACKGROUND", (0, 1), (-1, 1), colors.HexColor("#F1F5F9")),
                 ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
                 ("FONTSIZE", (0, 1), (-1, 1), 11),
-                ("TEXTCOLOR", (0, 1), (-1, 1), colors.HexColor("#0F172A")),
+                ("TEXTCOLOR", (0, 1), (-1, 1), colors.HexColor("#163D32")),
                 ("ALIGN", (0, 0), (-1, -1), "CENTER"),
                 ("TOPPADDING", (0, 0), (-1, -1), 8),
                 ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
@@ -141,7 +156,7 @@ def build_career_report_pdf(payload: dict[str, Any]) -> bytes:
 
     # Resume Improvements
     if suggestions:
-        story.append(Paragraph("AI Resume Improvement Recommendations", h2_style))
+        story.append(Paragraph("Resume Improvement Recommendations", h2_style))
         for idx, s in enumerate(suggestions[:6], start=1):
             story.append(
                 Paragraph(
@@ -158,9 +173,11 @@ def build_career_report_pdf(payload: dict[str, Any]) -> bytes:
             videos = res.get("videos") or []
             if videos:
                 v = videos[0]
+                if not str(v.get("url", "")).startswith("https://www.youtube.com/results?"):
+                    continue
                 story.append(
                     Paragraph(
-                        f"&bull; <b>{res.get('skill')}:</b> <link href=\"{v.get('url')}\" color=\"#4F46E5\">{v.get('title')}</link>",
+                        f"&bull; <b>{res.get('skill')}:</b> <link href=\"{v.get('url')}\" color=\"#087557\">{v.get('title')}</link>",
                         body_style,
                     )
                 )
