@@ -1,6 +1,6 @@
 .page-progress {
   position: fixed; inset: 0 0 auto; height: 3px; z-index: 30;
-  background: linear-gradient(90deg,#2357ec,#47caff,#977aff);
+  background: linear-gradient(90deg,#087557,#71c69d,#f3aa64);
   transform-origin: left; pointer-events: none;
   animation: progress 1.6s ease-out forwards;
 }
@@ -20,9 +20,9 @@ button[aria-busy] {opacity:.9; cursor:progress}
 .tool-name {display:flex; align-items:center; justify-content:space-between; margin:13px 0 5px; font-weight:700; letter-spacing:-.025em}
 .tool-name svg {color:var(--accent);width:17px}
 .tool-copy {font-size:.875rem; color:var(--text-muted)}
-#tool-dialog {padding:0; width:min(420px,92vw); border:none; border-radius:21px; color:var(--text); box-shadow:0 24px 90px #06133644}
-#tool-dialog::backdrop {background:#07133275; backdrop-filter:blur(4px)}
-.tool-banner {background:#0b1842 url(../images/aurora.svg) center 66% / cover no-repeat; display:flex; align-items:start; justify-content:space-between; padding:18px; height:106px}
+#tool-dialog {padding:0; width:min(420px,92vw); border:none; border-radius:21px; color:var(--text); box-shadow:0 24px 90px #06231944}
+#tool-dialog::backdrop {background:#0b291f75; backdrop-filter:blur(4px)}
+.tool-banner {background:#e5f4ed url(../images/summit.svg) right bottom / auto 95% no-repeat; display:flex; align-items:start; justify-content:space-between; padding:18px; height:106px}
 .tool-banner :is(button,.heading-icon) {background:white}
 .tool-content {padding:24px}
 .tool-content p {margin:12px 0 24px; color:var(--text-secondary)}
@@ -40,7 +40,7 @@ body:has(dialog[open]) {overflow:hidden}
   }
   @media (hover:hover) {
     :is(.landing-feature,.dashboard-stat,.dashboard-tool,.dashboard-button,.btn:not(:disabled)):hover {
-      transform:translateY(-3px);border-color:var(--mint-border);box-shadow:0 9px 20px #152a6812;
+      transform:translateY(-3px);border-color:var(--mint-border);box-shadow:0 9px 20px #15442d12;
     }
     :is(.landing-feature,.dashboard-stat,.dashboard-tool):hover :is(.landing-feature-icon,.dashboard-icon) {transform:rotate(-6deg) scale(1.07)}
     :is(.landing-feature,.dashboard-stat,.dashboard-tool):hover :is(.tool-name svg,.dashboard-card-arrow) {transform:translateX(3px)}
