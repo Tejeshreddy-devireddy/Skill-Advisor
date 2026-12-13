@@ -22,14 +22,3 @@
   @keyframes select-tool { 40% { transform: scale(1.16) rotate(-6deg) } }
   .bar-fill { transition: width 360ms cubic-bezier(.2,.75,.25,1); }
 }
-@supports (backdrop-filter: blur(18px)) {
-  .topbar {
-    background:color-mix(in srgb,var(--surface) 91%,transparent);
-    backdrop-filter:blur(18px) saturate(155%);
-  }
-}
-@media (prefers-reduced-motion:no-preference) {
-  #tool-dialog[open].closing {animation:close-preview .16s ease-in both}
-  #tool-dialog[open].closing::backdrop {animation:veil .16s ease-in reverse both}
-  @keyframes close-preview {to {opacity:0;transform:translateY(6px) scale(.975)}}
-}
