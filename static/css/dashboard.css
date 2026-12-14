@@ -56,7 +56,7 @@
 .dashboard-section-header { margin-bottom: 14px; }
 .dashboard-section-header h2 { font-size: clamp(1.3rem, 2.1vw, 1.58rem); letter-spacing: -.045em; }
 .dashboard-section-header p { margin-top: 5px; color: var(--text-muted); font-size: .86rem; }
-.dashboard-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+.dashboard-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
 
 .dashboard-stat, .dashboard-tool, .dashboard-learning {
   min-width: 0;
@@ -147,4 +147,8 @@
   .dashboard-stat-label {font-size:.84rem}
   .tool-filter button {flex:1;padding:10px 4px;font-size:.75rem}
   .dashboard-lower {display:flex;flex-direction:column-reverse}
+}
+
+@media(max-width:620px) {
+  .dashboard-stat:last-child {grid-column:1/-1}
 }
