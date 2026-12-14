@@ -117,7 +117,7 @@ Use the [Render blueprint](render.yaml) with a Neon Free PostgreSQL database. En
 Use Linux containers with a persistent volume for accounts. The build downloads roughly 1.8 GB of verified model files for [Qwen3](https://huggingface.co/unsloth/Qwen3-1.7B-GGUF) and [NLLB](https://huggingface.co/JustFrederik/nllb-200-distilled-600M-ct2-int8). Review the model terms before deployment, including NLLB’s noncommercial restrictions.
 
 ```bash
-docker build -t skilladvisor .
+docker build -f Dockerfile.full -t skilladvisor .
 docker run --rm -p 127.0.0.1:5001:8000 -v skilladvisor-data:/data -e SESSION_COOKIE_SECURE=false skilladvisor
 ```
 
