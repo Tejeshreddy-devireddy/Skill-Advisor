@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 from typing import Any
@@ -113,7 +114,7 @@ def _try_gemini(message: str, lang_name: str, context: dict[str, Any]) -> str | 
 
 
 def _detect_intent(message: str) -> str:
-    msg = message.lower()
+    msg = set(re.findall(r"\w+", message.casefold()))
     if any(w in msg for w in ["hi", "hello", "hey", "namaste", "vanakkam", "namaskaram", "namaskara"]):
         return "greeting"
     if any(w in msg for w in ["ats", "score", "rating", "compare", "before", "after"]):

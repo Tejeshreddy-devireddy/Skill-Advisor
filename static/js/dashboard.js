@@ -66,7 +66,6 @@
       byId("next").textContent = "Continue learning →";
     }
     const title = tasks.length === 1 ? "task" : "tasks";
-    setStat("tasks", `${completed}/${tasks.length}`, `${title[0].toUpperCase() + title.slice(1)} completed`);
     byId("progress-summary").textContent = `${completed} of ${tasks.length} ${title} complete`;
     const progressValue = byId("progress-value");
     progressValue.textContent = `${percentage}%`;
@@ -93,8 +92,5 @@
       card.hidden = button.dataset.filter !== "all" && button.dataset.filter !== card.dataset.group;
     });
   }));
-  window.addEventListener("pageshow", event => {
-    if (event.persisted) location.reload();
-  });
   render();
 })();

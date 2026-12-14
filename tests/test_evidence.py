@@ -2,12 +2,12 @@
 
 import unittest
 
-from app import create_app
+from tests.signed_in import sign_in
 
 
 class SkillEvidenceTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.client = create_app().test_client()
+        sign_in(self)
         self.payload = {
             "role": "Full-Stack Developer",
             "resume_text": (

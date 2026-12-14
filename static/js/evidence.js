@@ -1,3 +1,4 @@
+import { apiFetch } from "./session.js";
 const form = document.getElementById("evidence-form");
 
 if (form) {
@@ -132,7 +133,7 @@ if (form) {
     showEmpty("Checking evidence", "Comparing your resume with the skills in the posting.");
 
     try {
-      const response = await fetch("/api/evidence", {
+      const response = await apiFetch("/api/evidence", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

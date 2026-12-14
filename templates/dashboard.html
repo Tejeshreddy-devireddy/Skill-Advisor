@@ -32,7 +32,6 @@
       {% for key, label, symbol, tone, note, tab in [
         ('ats', 'ATS score', 'scan-search', 'green', 'Run a resume analysis to see your score.', 'analyzer'),
         ('skills', 'Skills matched', 'briefcase-business', 'gold', 'See which skills fit your target role.', 'analyzer'),
-        ('tasks', 'Learning tasks', 'list-checks', 'blue', 'Add tasks to start tracking progress.', 'tracker'),
         ('quiz', 'Latest quiz', 'circle-help', 'rose', 'Take a quiz to see your result here.', 'quiz')
       ] %}
       <a class="dashboard-stat" aria-haspopup="dialog" data-title="{{ label }}" href="/workspace#{{ tab }}">
@@ -50,7 +49,7 @@
       <div class="dashboard-section-header">
         <div>
           <h2 id="tools-heading">Explore your workspace</h2>
-          <p>Choose a tool to see how it works.</p>
+          <p>Find tutorials and PDF reports in the resume analyzer.</p>
         </div>
       </div>
       <div class="tool-filter" aria-label="Filter workspace tools" role="group">
@@ -60,7 +59,7 @@
       </div>
       <div class="dashboard-tools">
         {% from "tools.html" import tools %}
-        {% for tab, label, symbol, tone, copy, detail in tools %}
+        {% for tab, label, symbol, tone, copy, detail in tools if tab not in ['report', 'tutorials'] %}
         <a href="/workspace#{{ tab }}" class="dashboard-tool" data-group="{{ 'resume' if tab in ['analyzer','improve','evidence','report'] else 'practice' if tab in ['quiz','chat'] else 'learn' }}" data-detail="{{ detail }}" data-title="{{ label }}" aria-haspopup="dialog">
           <span class="dashboard-icon tone-{{ tone }}">{{ icon(symbol) }}</span>
           <span><strong>{{ label }}</strong><span>{{ copy }}</span></span>

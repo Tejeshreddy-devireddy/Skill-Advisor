@@ -23,6 +23,8 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/evidence.css') }}" />
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <link rel="stylesheet" href="/static/css/transitions.css">
+  <script defer src="/static/js/motion.js"></script>
+  {% if g.user %}<script type="module" src="/static/js/session.js"></script>{% endif %}
 </head>
 <body data-user="{{ g.user.id }}">
   <script type="application/json" id="saved-progress">{{ progress|tojson }}</script>
@@ -47,7 +49,12 @@
       </nav>
 
       <div class="topbar-actions">
-        <a class="btn-icon" href="/dashboard" aria-label="Dashboard" title="Dashboard">{{ icon('grid') }}</a>
+        <form action="/logout" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn-icon" title="Sign out" aria-label="Sign out">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3H4v18h6M9 12h12m-5-5 5 5-5 5"/></svg>
+          </button>
+        </form>
         <div class="language-control">
           {{ icon('globe') }}
           <select id="global-language" class="select-compact" aria-label="Preferred language">
@@ -362,10 +369,6 @@
         </div>
 
         <div class="card kpi-card tracker-stats">
-          <span class="kpi-label">Tasks completed</span>
-          <span class="kpi-value" id="tracker-done-count">0</span>
-          <span class="kpi-meta" id="tracker-total-count">of 0 tasks</span>
-          <div class="controls-divider"></div>
           <label for="daily-goal-hours" class="group-label">Daily study goal (hours)</label>
           <input id="daily-goal-hours" required class="input" type="number" min="0.5" max="12" step="0.5" value="2" />
           <button type="button" id="clear-done-btn" class="btn btn-ghost btn-sm">Clear completed</button>
@@ -377,7 +380,7 @@
       <div class="page-head section-hero">
         <div>
           <h1>Career advisor</h1>
-          <p class="subtitle">Ask about your resume, skills, or interviews by text or voice in your preferred language.</p>
+          <p class="subtitle">{% if local_ai %}Ask anything or follow up on a reply. Local AI can make mistakes. Chat history clears on reload. Optional online voices send spoken text to Microsoft.{% else %}Ask about your resume, skills, or interviews by text or voice.{% endif %}</p>
         </div>
         <span class="section-art" aria-hidden="true">{{ icon('messages-square') }}</span>
       </div>
@@ -389,6 +392,7 @@
             <span id="chat-lang-badge" class="muted">Language: English</span>
           </div>
           <div class="voice-controls">
+            <button type="button" class="link-btn" id="new-chat" hidden>New chat</button>
             <label class="toggle-inline">
               <input type="checkbox" id="voice-reply-toggle" checked />
               <span>Speak replies</span>
@@ -402,7 +406,7 @@
 
         <div class="voice-settings" id="voice-settings" hidden>
           <div class="form-row">
-            <label for="voice-select">Voice</label>
+            <label for="voice-select">Voice · online options send text to Microsoft</label>
             <select id="voice-select" class="input"></select>
           </div>
           <div class="form-row">
@@ -410,8 +414,8 @@
             <select id="voice-rate" class="input">
               <option value="0.75">0.75×</option>
               <option value="0.85">0.85×</option>
-              <option value="0.95" selected>0.95×</option>
-              <option value="1">1×</option>
+              <option value="0.95">0.95×</option>
+              <option value="1" selected>1×</option>
               <option value="1.1">1.1×</option>
               <option value="1.25">1.25×</option>
             </select>
@@ -442,7 +446,7 @@
             {{ icon('mic') }}
           </button>
           <label class="visually-hidden" for="chat-input">Your question</label>
-          <input id="chat-input" class="input" type="text" placeholder="Ask a career question…" autocomplete="off" />
+          <input id="chat-input" class="input" type="text" maxlength="4000" placeholder="Ask a question…" autocomplete="off" />
           <button type="submit" class="btn btn-primary">{{ icon('send') }}Send</button>
         </form>
       </div>

@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: skill-advisor
+    runtime: python
+    plan: free
+    buildCommand: pip install -r deploy/free.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 3 --timeout 120 app:app
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.12"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: DATABASE_URL
+        sync: false

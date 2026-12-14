@@ -22,3 +22,17 @@
   @keyframes select-tool { 40% { transform: scale(1.16) rotate(-6deg) } }
   .bar-fill { transition: width 360ms cubic-bezier(.2,.75,.25,1); }
 }
+
+.chat-pending { padding: 10px 14px; font-size: .875rem; }
+@media (prefers-reduced-motion:no-preference) {
+  .chat-pending { animation: advisor-wait 950ms ease-in-out infinite alternate; }
+  @keyframes advisor-wait { to { opacity: .55 } }
+  .tracker-item:last-child, .quiz-q, .yt-link { animation: arrive .28s ease-out backwards; }
+  .landing-questions summary svg {transition: transform .24s ease;}
+  @supports (transition-behavior:allow-discrete) {
+    #tool-dialog {
+      transition: display .16s allow-discrete, overlay .16s allow-discrete, opacity .16s, scale .16s;
+    }
+    #tool-dialog:not([open]) {opacity:0;scale:.96}
+  }
+}

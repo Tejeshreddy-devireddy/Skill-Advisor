@@ -1,3 +1,4 @@
+import { apiFetch } from "./session.js";
 import { initSpeech } from "./speech.js";
 
 /**
@@ -46,7 +47,6 @@ B.Tech in Computer Science & Engineering, 2026`;
   const storageKey = key => key.replace(/^sa-/, `sa-${document.body.dataset.user}-`);
   const progress = JSON.parse(document.getElementById("saved-progress").textContent);
   if (progress["last-analysis"]) progress.roadmap ??= null;
-  const csrf = document.querySelector('meta[name="csrf-token"]').content;
   let pendingSave = Promise.resolve();
   document.querySelectorAll('a[href="/dashboard"]').forEach(link => {
     link.addEventListener("click", async event => {
@@ -87,10 +87,10 @@ B.Tech in Computer Science & Engineering, 2026`;
     if (["tracker", "goal", "quiz"].includes(section)) {
       const body = JSON.stringify({key: section, value});
       pendingSave = pendingSave.then(async () => {
-        const response = await fetch("/api/progress", {
+        const response = await apiFetch("/api/progress", {
           method: "POST", body, keepalive: new Blob([body]).size < 60000,
           signal: AbortSignal.timeout(10000),
-          headers: {"Content-Type": "application/json", "X-CSRF-Token": csrf}
+          headers: {"Content-Type": "application/json"}
         });
         if (!response.ok) throw new Error((await response.json()).error);
         if (section === "goal") showNotice("Daily study goal saved.");
@@ -183,7 +183,7 @@ B.Tech in Computer Science & Engineering, 2026`;
       setTabSelected(btn, btn.dataset.tab === tabName);
     });
     history.replaceState(null, "", "#" + tabName);
-    window.scrollTo(0, 0);
+    window.scrollTo({top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
   }
 
   function initTabs() {
@@ -364,9 +364,8 @@ B.Tech in Computer Science & Engineering, 2026`;
         formData.append("resume_file", resume);
       }
 
-      const resp = await fetch("/api/analyze", {
+      const resp = await apiFetch("/api/analyze", {
         method: "POST",
-        headers: {"X-CSRF-Token": csrf},
         body: formData,
         signal: request.signal,
       });
@@ -520,7 +519,7 @@ B.Tech in Computer Science & Engineering, 2026`;
       return;
     }
     try {
-      const resp = await fetch("/api/compare", {
+      const resp = await apiFetch("/api/compare", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -554,9 +553,9 @@ B.Tech in Computer Science & Engineering, 2026`;
     const missing = analysis ? analysis.missing_core : [];
     const role = analysis ? analysis.role : getRole();
     try {
-      const resp = await fetch("/api/roadmap", {
+      const resp = await apiFetch("/api/roadmap", {
         method: "POST",
-        headers: { "X-CSRF-Token": csrf, "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           role,
           missing_skills: missing,
@@ -623,7 +622,7 @@ B.Tech in Computer Science & Engineering, 2026`;
       ? [...state.analysis.missing_core, ...state.analysis.matched_core]
       : [];
     try {
-      const resp = await fetch("/api/quiz", {
+      const resp = await apiFetch("/api/quiz", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ role: getRole(), skills, limit: 6 }),
@@ -686,9 +685,7 @@ B.Tech in Computer Science & Engineering, 2026`;
     const total = state.tracker.length;
     const pct = total ? Math.round((done / total) * 100) : 0;
 
-    $("tracker-done-count").textContent = done;
-    $("tracker-total-count").textContent = `of ${total} tasks`;
-    $("tracker-progress-text").textContent = `${pct}% complete`;
+    $("tracker-progress-text").textContent = `${done} of ${total} · ${pct}% complete`;
     $("tracker-progress-bar").style.width = `${pct}%`;
 
     if (!total) {
@@ -742,13 +739,60 @@ B.Tech in Computer Science & Engineering, 2026`;
     box.scrollTop = box.scrollHeight;
   }
 
+  async function readReply(response, lang, request, pending) {
+    const stream = response.body.pipeThrough(new TextDecoderStream());
+    const reader = stream.getReader();
+    let buffer = "", reply = "", content, continueSpeech;
+    try {
+      while (true) {
+        const {value, done} = await reader.read();
+        if (done) throw new Error("Incomplete response");
+        buffer += value;
+        const lines = buffer.split("\n");
+        buffer = lines.pop();
+        for (const line of lines) {
+          const event = JSON.parse(line);
+          if (event.error) return {error:event.error};
+          if (event.done) return {reply, displayed:true};
+          if (!content) {
+            pending.remove();
+            const bubble = document.createElement("div");
+            bubble.className = "chat-msg bot";
+            bubble.lang = lang;
+            content = document.createTextNode(event.text);
+            bubble.append(content);
+            $("chat-messages").append(bubble);
+            continueSpeech = speech.attach(bubble, lang, request);
+          } else {
+            content.appendData(" " + event.text);
+            continueSpeech?.(event.text);
+          }
+          reply = content.data;
+          $("chat-messages").scrollTop = $("chat-messages").scrollHeight;
+        }
+      }
+    } finally { reader.releaseLock(); }
+  }
+
+  const turns = [];
+  let sending = false;
   async function sendChat(message) {
     const trimmed = message.trim();
-    if (!trimmed) return;
+    if (!trimmed || sending) return;
+    sending = true;
     speech.stop();
     const request = speech.generation;
     appendChat(trimmed, "user");
     $("chat-input").value = "";
+    const send = $("chat-form").querySelector('[type="submit"]');
+    send.disabled = true;
+    $("new-chat").disabled = true;
+    document.querySelector(".quick-prompts").hidden = true;
+    const pending = document.createElement("div");
+    pending.className = "chat-pending muted";
+    pending.textContent = "Thinking…";
+    $("chat-messages").append(pending);
+    $("chat-messages").scrollTop = $("chat-messages").scrollHeight;
 
     const lang = getLang();
     const context = state.analysis
@@ -760,16 +804,26 @@ B.Tech in Computer Science & Engineering, 2026`;
       : { role: getRole() };
 
     try {
-      const resp = await fetch("/api/chat", {
+      const resp = await apiFetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: trimmed, language: lang, context }),
+        body: JSON.stringify({ message: trimmed, language: lang, context, history: turns, stream:true }),
       });
-      const data = await resp.json();
-      if (data.reply) appendChat(data.reply, "bot", lang, request);
-      else appendChat("I could not generate a reply right now.", "bot");
+      const data = resp.headers.get("content-type")?.includes("application/x-ndjson")
+        ? await readReply(resp, lang, request, pending) : await resp.json();
+      if (data.reply) {
+        turns.push({question: trimmed.slice(0, 1000), answer: data.reply.slice(0, 1500)});
+        if (turns.length > 6) turns.shift();
+        if (!data.displayed) appendChat(data.reply, "bot", lang, request);
+      } else appendChat(data.error || "Please try again.", "bot");
     } catch (_e) {
       appendChat("Network error reaching the advisor. Please try again.", "bot");
+    } finally {
+      pending.remove();
+      sending = false;
+      send.disabled = false;
+      $("new-chat").disabled = false;
+      $("new-chat").hidden = false;
     }
   }
 
@@ -828,7 +882,7 @@ B.Tech in Computer Science & Engineering, 2026`;
     }
     try {
       const roadmap = state.roadmapAnalysis === state.analysis ? state.roadmap : null;
-      const resp = await fetch("/api/report/pdf", {
+      const resp = await apiFetch("/api/report/pdf", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ analysis: state.analysis, roadmap }),
@@ -855,7 +909,7 @@ B.Tech in Computer Science & Engineering, 2026`;
     initTabs();
     initResumeInput();
     initLanguageSync();
-    // Viva prompts use the English voice, even when chat is in another language.
+    // Viva questions start in English. Playback follows the current selector.
     $("evidence-rows").addEventListener("toggle", ({ target }) => {
       const question = target.querySelector(".viva-question");
       if (!question) return;
@@ -942,6 +996,10 @@ B.Tech in Computer Science & Engineering, 2026`;
       e.preventDefault();
       const val = $("tracker-input").value.trim();
       if (!val) return;
+      if (state.tracker.some(task => task.text.trim().toLowerCase() === val.toLowerCase())) {
+        showNotice("This task is already in your tracker.");
+        return;
+      }
       state.tracker.push({ id: Date.now(), text: val, done: false });
       $("tracker-input").value = "";
       saveJSON("sa-tracker", state.tracker);
@@ -952,6 +1010,20 @@ B.Tech in Computer Science & Engineering, 2026`;
       state.tracker = state.tracker.filter((t) => !t.done);
       saveJSON("sa-tracker", state.tracker);
       renderTracker();
+    });
+
+    $("new-chat").addEventListener("click", () => {
+      speech.stop();
+      turns.length = 0;
+      $("chat-messages").replaceChildren($("chat-greeting"));
+      $("new-chat").hidden = true;
+      document.querySelector(".quick-prompts").hidden = false;
+      $("chat-input").value = "";
+      const greeting = $("chat-greeting");
+      greeting.lang = getLang();
+      greeting.textContent = $("global-language").selectedOptions[0].dataset.greeting;
+      speech.attach(greeting, getLang());
+      $("chat-input").focus();
     });
 
     $("chat-form").addEventListener("submit", (e) => {

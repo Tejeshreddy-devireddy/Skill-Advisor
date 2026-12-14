@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 from unittest.mock import patch
 
-from app import create_app
+from tests.signed_in import sign_in
 
 
 SAMPLE_RESUME = """
@@ -20,9 +20,7 @@ Education: B.Tech Computer Science
 
 class SkillAdvisorFullTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.app = create_app()
-        self.app.config["TESTING"] = True
-        self.client = self.app.test_client()
+        sign_in(self)
 
     def test_homepage_and_health(self) -> None:
         r = self.client.get("/")

@@ -44,7 +44,7 @@ class AccountsTest(unittest.TestCase):
         self.assertEqual(post(payload).status_code, 401)
         self.signup()
         token = self.csrf_token("/workspace")
-        self.assertEqual(post(payload, "invalid").status_code, 401)
+        self.assertEqual(post(payload, "invalid").status_code, 403)
         for key, value in (("goal", True), ("goal", 1.1), ("tracker", [{}]),
                            ("quiz", {"score": 3, "total": 2}), ("last-analysis", {})):
             self.assertEqual(post({"key": key, "value": value}, token).status_code, 400)
@@ -54,6 +54,33 @@ class AccountsTest(unittest.TestCase):
         self.credentials["email"] = "second@example.com"
         self.signup()
         self.assertNotIn(b'"goal": 3.5', self.client.get("/workspace").data)
+
+    def test_every_api_requires_sign_in_and_csrf(self):
+        routes = [rule for rule in self.app.url_map.iter_rules() if rule.rule.startswith("/api/")]
+        for rule in routes:
+            method = "POST" if "POST" in rule.methods else "GET"
+            self.assertEqual(self.client.open(rule.rule, method=method).status_code, 401, rule.rule)
+        self.signup()
+        self.csrf_token("/dashboard")
+        for rule in routes:
+            if "POST" in rule.methods:
+                self.assertEqual(self.client.post(rule.rule, json={}).status_code, 403, rule.rule)
+
+    def test_logout_revokes_session_and_idle_expiry(self):
+        self.signup()
+        token = self.csrf_token("/dashboard")
+        with self.client.session_transaction() as state:
+            previous = dict(state)
+        self.client.post("/logout", data={"csrf_token": token})
+        with self.client.session_transaction() as state:
+            state.update(previous)
+        self.assertEqual(self.client.get("/dashboard").location, "/login")
+        token = self.csrf_token("/login")
+        self.client.post("/login", data={**self.credentials, "csrf_token": token})
+        with closing(sqlite3.connect(self.database)) as db:
+            db.execute("UPDATE sessions SET expires=0")
+            db.commit()
+        self.assertEqual(self.client.get("/workspace").location, "/login")
 
     def test_account_lifecycle(self):
         for page in ("/dashboard", "/workspace"):
@@ -84,7 +111,7 @@ class AccountsTest(unittest.TestCase):
         self.assertEqual(self.client.post("/login", data=form).location, "/dashboard")
 
     def test_signup_validates_csrf_and_unique_email(self):
-        self.assertEqual(self.client.get("/api/meta").status_code, 200)
+        self.assertEqual(self.client.get("/api/meta").status_code, 401)
         self.assertEqual(self.client.post("/signup", data=self.credentials).status_code, 400)
         token = self.csrf_token("/signup")
         self.assertEqual(

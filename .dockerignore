@@ -1,0 +1,12 @@
+*
+!accounts.py
+!app.py
+!config.py
+!requirements.txt
+!deploy/
+!data/
+!services/
+!static/
+!templates/
+**/__pycache__
+**/*.pyc

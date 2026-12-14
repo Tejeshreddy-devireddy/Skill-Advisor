@@ -1,7 +1,9 @@
-"""SQLite-backed accounts and session handling for the browser pages."""
+"""SQLite and PostgreSQL accounts and session handling for the browser pages."""
 
 from __future__ import annotations
 
+import hashlib
+import time
 import json
 import re
 import secrets
@@ -18,18 +20,48 @@ _EMAIL = re.compile(r"[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+")
 _UNKNOWN_PASSWORD_HASH = generate_password_hash(secrets.token_urlsafe(32))
 
 
-def _db() -> sqlite3.Connection:
+class Postgres:
+    """Use the same parameterized account queries with a hosted PostgreSQL database."""
+    def __init__(self, url):
+        import psycopg2
+        from psycopg2.extras import DictCursor
+        self.connection = psycopg2.connect(url, sslmode="require", connect_timeout=10,
+                                           cursor_factory=DictCursor)
+        self.connection.autocommit = True
+
+    def execute(self, sql, args=()):
+        cursor = self.connection.cursor()
+        cursor.execute(sql.replace("?", "%s"), args)
+        return cursor
+
+    def __enter__(self):
+        self.connection.__enter__()
+        return self
+
+    def __exit__(self, *exc):
+        return self.connection.__exit__(*exc)
+
+    def close(self):
+        self.connection.close()
+
+
+def _db():
     if "accounts_db" not in g:
-        path = Path(current_app.config["ACCOUNTS_DATABASE"])
-        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        connection = sqlite3.connect(path)
-        connection.execute("PRAGMA foreign_keys = ON")
-        connection.row_factory = sqlite3.Row
+        url = current_app.config.get("DATABASE_URL")
+        if url:
+            connection = Postgres(url)
+        else:
+            path = Path(current_app.config["ACCOUNTS_DATABASE"])
+            path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            connection = sqlite3.connect(path)
+            connection.execute("PRAGMA foreign_keys = ON")
+            connection.row_factory = sqlite3.Row
         g.accounts_db = connection
+        identity = "SERIAL" if url else "INTEGER"
         connection.execute(
-            """
+            f"""
             CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY,
+                id {identity} PRIMARY KEY,
                 name TEXT NOT NULL,
                 email TEXT NOT NULL UNIQUE,
                 password_hash TEXT NOT NULL
@@ -41,8 +73,20 @@ def _db() -> sqlite3.Connection:
                 user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
                 section TEXT NOT NULL,
                 payload TEXT NOT NULL,
-                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 PRIMARY KEY(user_id, section)
+            )
+        """)
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS sessions (
+                digest TEXT PRIMARY KEY,
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                expires INTEGER NOT NULL
+            )
+        """)
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS auth_attempts (
+                client TEXT NOT NULL, created INTEGER NOT NULL
             )
         """)
     return g.accounts_db
@@ -66,17 +110,27 @@ def _valid_csrf() -> bool:
     return bool(expected and secrets.compare_digest(expected.encode(), submitted.encode()))
 
 
+def _digest():
+    return hashlib.sha256(session["sid"].encode()).hexdigest()
+
+
 def _load_user() -> None:
     g.user = None
-    if request.endpoint not in _ACCOUNT_PAGES and not getattr(g, "save_progress", False):
-        return
-    user_id = session.get("user_id")
-    if user_id is not None:
-        g.user = _db().execute(
-            "SELECT id, name, email FROM users WHERE id = ?", (user_id,)
-        ).fetchone()
-        if g.user is None:
+    if not session.get("sid"):
+        if "user_id" in session:
             session.clear()
+        return
+    db = _db()
+    now = int(time.time())
+    g.user = db.execute("""
+        SELECT u.id, u.name, u.email FROM users u JOIN sessions s ON s.user_id=u.id
+        WHERE s.digest=? AND s.expires>?
+    """, (_digest(), now)).fetchone()
+    if g.user is None:
+        session.clear()
+        return
+    with db:
+        db.execute("UPDATE sessions SET expires=? WHERE digest=?", (now + 1800, _digest()))
 
 
 def account_required(view):
@@ -91,7 +145,12 @@ def account_required(view):
 
 def _start_session(user_id: int):
     session.clear()
-    session["user_id"] = user_id
+    session["sid"] = secrets.token_urlsafe(32)
+    now = int(time.time())
+    db = _db()
+    with db:
+        db.execute("DELETE FROM sessions WHERE expires<=?", (now,))
+        db.execute("INSERT INTO sessions VALUES (?, ?, ?)", (_digest(), user_id, now + 1800))
     return redirect(url_for("dashboard"))
 
 
@@ -111,12 +170,22 @@ def _auth_form(mode: str):
     if not _valid_csrf():
         return form_error("The form expired. Please try again.")
 
+    if mode == "login":
+        db = _db()
+        client = request.remote_addr or "local"
+        now = int(time.time())
+        with db:
+            db.execute("DELETE FROM auth_attempts WHERE created<=?", (now - 300,))
+            if db.execute("SELECT COUNT(*) FROM auth_attempts WHERE client=?", (client,)).fetchone()[0] >= 10:
+                return form_error("Too many attempts. Try again in five minutes.", 429)
+            db.execute("INSERT INTO auth_attempts VALUES (?,?)", (client, now))
+
     if mode == "signup":
         if not 1 <= len(name) <= 80:
             return form_error("Enter a name between 1 and 80 characters.")
         if len(email) > 254 or not _EMAIL.fullmatch(email):
             return form_error("Enter a valid email address.")
-        if not 8 <= len(password) <= 128:
+        if not 8 <= len(password) <= 128 or not password.strip():
             return form_error("Use a password between 8 and 128 characters.")
 
         connection = _db()
@@ -124,13 +193,14 @@ def _auth_form(mode: str):
             cursor = connection.execute(
                 """
                 INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)
-                ON CONFLICT(email) DO NOTHING
+                ON CONFLICT(email) DO NOTHING RETURNING id
                 """,
                 (name, email, generate_password_hash(password)),
             )
-        if cursor.rowcount == 0:
+            inserted = cursor.fetchone()
+        if inserted is None:
             return form_error("An account already uses that email. Sign in to continue.", 409)
-        return _start_session(cursor.lastrowid)
+        return _start_session(inserted["id"])
 
     if len(email) <= 254 and 1 <= len(password) <= 128:
         user = _db().execute(
@@ -138,6 +208,8 @@ def _auth_form(mode: str):
         ).fetchone()
         password_hash = user["password_hash"] if user else _UNKNOWN_PASSWORD_HASH
         if check_password_hash(password_hash, password) and user is not None:
+            with db:
+                db.execute("DELETE FROM auth_attempts WHERE client=?", (client,))
             return _start_session(user["id"])
     return form_error("The email or password is incorrect.", 401)
 
@@ -185,13 +257,16 @@ def init_accounts(app: Flask) -> None:
     app.teardown_appcontext(_close_db)
     @app.before_request
     def load_session():
-        # Ordinary analysis API calls remain stateless unless the workspace opts in.
-        g.save_progress = request.endpoint == "update_progress" or (
-            request.endpoint in {"api_analyze", "api_roadmap"} and "X-CSRF-Token" in request.headers
-        )
+        api = request.path.startswith("/api/")
+        if not api and request.endpoint not in _ACCOUNT_PAGES:
+            g.user = None
+            return
         _load_user()
-        if g.save_progress and (g.user is None or not _valid_csrf()):
-            return jsonify(error="Session expired. Sign in again to save progress."), 401
+        if api:
+            if g.user is None:
+                return jsonify(error="Please sign in to continue."), 401
+            if request.method not in {"GET", "HEAD", "OPTIONS"} and not _valid_csrf():
+                return jsonify(error="Session changed. Reload the workspace."), 403
 
     @app.post("/api/progress")
     def update_progress():
@@ -217,6 +292,9 @@ def init_accounts(app: Flask) -> None:
     def logout():
         if not _valid_csrf():
             abort(400)
+        db = _db()
+        with db:
+            db.execute("DELETE FROM sessions WHERE digest=?", (_digest(),))
         session.clear()
         return redirect(url_for("index"))
 

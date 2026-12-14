@@ -14,16 +14,20 @@ from __future__ import annotations
 
 import io
 import os
+import json
 import math
+import re
+import subprocess
 from datetime import date
 
-from flask import Flask, g, jsonify, render_template, request, send_file
+from flask import Flask, Response, g, jsonify, render_template, request, send_file
 
 from accounts import account_required, init_accounts, saved_progress, save_progress
 from config import Config
 from werkzeug.utils import secure_filename
 from data.quiz_bank import build_quiz
 from data.roles_skills import LANGUAGES, ROLE_SKILLS
+from services import local_advisor, voice
 from services.analyzer import analyze_resume
 from services.chatbot import TEMPLATES, generate_chat_reply
 from services.evidence import compare_skill_evidence
@@ -35,9 +39,15 @@ from services.roadmap import generate_roadmap
 def create_app(test_config: dict | None = None) -> Flask:
     app = Flask(__name__)
     app.config.from_object(Config)
+    if test_config and "ACCOUNTS_DATABASE" in test_config:
+        app.config["DATABASE_URL"] = None
     if test_config is not None:
         app.config.update(test_config)
     init_accounts(app)
+
+    def use_local_advisor():
+        return app.config.get("LOCAL_AI", not app.testing) and local_advisor.available()
+
 
     @app.after_request
     def response_defaults(response):
@@ -95,6 +105,7 @@ def create_app(test_config: dict | None = None) -> Flask:
             progress=saved_progress(),
             roles=list(ROLE_SKILLS.keys()),
             languages=LANGUAGES,
+            local_ai=use_local_advisor(),
             greetings={lang: messages["greeting"] for lang, messages in TEMPLATES.items()},
         )
 
@@ -143,8 +154,7 @@ def create_app(test_config: dict | None = None) -> Flask:
             return jsonify({"error": "Please upload a valid resume file or paste at least 20 characters of resume text."}), 400
 
         result = analyze_resume(resume_text=resume_text, role=role, lang_code=lang)
-        if g.save_progress:
-            save_progress("last-analysis", result)
+        save_progress("last-analysis", result)
         return jsonify(result)
 
     @app.route("/api/evidence", methods=["POST"])
@@ -207,8 +217,7 @@ def create_app(test_config: dict | None = None) -> Flask:
             weeks=weeks,
             lang_code=lang,
         )
-        if g.save_progress:
-            save_progress("roadmap", result)
+        save_progress("roadmap", result)
         return jsonify(result)
 
     @app.route("/api/quiz", methods=["POST"])
@@ -229,7 +238,58 @@ def create_app(test_config: dict | None = None) -> Flask:
             return jsonify({"error": "Please enter or speak a message."}), 400
         lang = data.get("language", "en")
         context = data.get("context") or {}
+        history = data.get("history", [])
+        if len(message) > 4000 or not isinstance(history, list) or len(history) > 6 or any(
+            not isinstance(turn, dict) or set(turn) != {"question", "answer"} or
+            any(not isinstance(text, str) or len(text) > 4000 for text in turn.values())
+            for turn in history
+        ):
+            return jsonify(error="Please shorten your message or start a new conversation."), 400
+        if use_local_advisor():
+            lang = lang if lang in LANGUAGES else "en"
+            try:
+                source = next((code for code, pattern in voice.SCRIPTS.items() if re.search(pattern, message)), "en")
+                question = voice.translate(message, source, "en")
+                if data.get("stream") is True:
+                    def parts():
+                        try:
+                            for part in local_advisor.stream(question, "English", context, history):
+                                yield json.dumps({"text": voice.translate(part, "en", lang)}) + "\n"
+                            yield '{"done":true}\n'
+                        except (OSError, KeyError, ValueError, subprocess.SubprocessError):
+                            yield '{"error":"Reply interrupted. Please try again."}\n'
+                    return Response(parts(), mimetype="application/x-ndjson",
+                                    headers={"X-Accel-Buffering": "no"})
+                answer = local_advisor.ask(question, "English", context, history)
+                reply = voice.translate(answer, "en", lang)
+            except (subprocess.SubprocessError, ValueError):
+                return jsonify(error="Could not prepare a reply in the selected language. Please try again."), 503
+            except (OSError, KeyError):
+                return jsonify(error="Local advisor unavailable. Please try again in a moment."), 503
+            return jsonify(reply=reply, language=lang, speech_lang=LANGUAGES[lang]["speech"], source="local")
         return jsonify(generate_chat_reply(message=message, lang_code=lang, context=context))
+
+    @app.post("/api/voice")
+    def api_voice():
+        data = request.get_json()
+        lang = data.get("language")
+        source = data.get("source")
+        text = data.get("text")
+        speed = data.get("speed", 1)
+        selection = data.get("voice")
+        if (lang not in voice.VOICES or not isinstance(source, str) or source not in voice.VOICES
+                or not isinstance(text, str) or not 0 < len(text.strip()) <= 12000
+                or type(speed) not in (float, int) or not .75 <= speed <= 1.25
+                or selection not in ("device", "natural", "natural-alt")):
+            return jsonify(error="Invalid voice settings."), 400
+        try:
+            translated = voice.translate(text, source, lang)
+            if selection == "device":
+                return jsonify(text=translated)
+            name = voice.VOICES[lang][int(selection == "natural-alt")]
+            return send_file(io.BytesIO(voice.synthesize(translated, name, speed)), mimetype="audio/mpeg")
+        except (OSError, ValueError, subprocess.SubprocessError):
+            return jsonify(error="Voice unavailable. Try another voice or check your connection."), 503
 
     @app.route("/api/report/pdf", methods=["POST"])
     def api_report_pdf():

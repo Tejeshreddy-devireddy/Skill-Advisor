@@ -14,6 +14,10 @@ load_dotenv(BASE_DIR / ".env")
 class Config:
     APP_NAME = "SkillAdvisor"
     APP_FULL_NAME = "Smart Skill and Career Advisor"
+    DATABASE_URL = os.getenv("DATABASE_URL")
+    if os.getenv("RENDER") and not DATABASE_URL:
+        raise RuntimeError("Set DATABASE_URL before starting the hosted app.")
+    ACCOUNTS_DATABASE = os.getenv("ACCOUNTS_DATABASE") or BASE_DIR / "instance" / "accounts.sqlite3"
     SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"

@@ -106,6 +106,29 @@ The Evidence Lab measures coverage against a **specific job posting**. The [rés
 
 ## Quick start
 
+[Explore the public preview](https://tejeshreddy-devireddy.github.io/Skill-Advisor/) or run the full app below. The preview does not accept credentials.
+
+### Free hosted edition
+
+Use the [Render blueprint](render.yaml) with a Neon Free PostgreSQL database. Enter the pooled connection string in Render’s private `DATABASE_URL` field. Keep secrets out of Git. The free build uses the built-in multilingual coach and supports neural playback of replies in their original language. The larger conversational model and translation of previous replies require the full build.
+
+### Full academic build with Docker
+
+Use Linux containers with a persistent volume for accounts. The build downloads roughly 1.8 GB of verified model files for [Qwen3](https://huggingface.co/unsloth/Qwen3-1.7B-GGUF) and [NLLB](https://huggingface.co/JustFrederik/nllb-200-distilled-600M-ct2-int8). Review the model terms before deployment, including NLLB’s noncommercial restrictions.
+
+```bash
+docker build -t skilladvisor .
+docker run --rm -p 127.0.0.1:5001:8000 -v skilladvisor-data:/data -e SESSION_COOKIE_SECURE=false skilladvisor
+```
+
+For an HTTPS host, keep secure cookies enabled, mount durable storage at `/data`, and supply a private random `SECRET_KEY` in the host settings. The health check is `/health`. Never upload a personal SQLite file or .env file. The web service runs inference on the host. Microsoft neural playback sends spoken text to Microsoft. Choose a device voice to avoid online synthesis.
+
+### Lightweight Flask setup
+
+The following setup runs the core tools with built-in chat. It omits the local language and translation models. Use the Docker build for the complete advisor.
+
+
+
 Clone the project and enter its directory.
 
 ```bash
@@ -166,7 +189,7 @@ flowchart LR
 <details>
 <summary><strong>🔐 Accounts, storage and privacy</strong></summary>
 
-The signed-in workspace saves the latest analysis, roadmap, study goal, quiz result and tasks in `instance/accounts.sqlite3`. Sign in on another device connected to the same server to resume. The progress table excludes original uploads. Standalone analysis API calls remain available without signing in.
+The signed-in workspace saves the latest analysis, roadmap, study goal, quiz result and tasks in `instance/accounts.sqlite3`. Sign in on another device connected to the same server to resume. The progress table excludes original uploads. The Flask dashboard, workspace and tool APIs require a signed-in session. Sessions expire after 30 minutes of inactivity. GitHub Pages only hosts a public feature tour. It contains no account forms or working dashboard.
 
 Older browser-only records stay on the original browser until replaced. Theme, language and voice preferences stay on the device. Online voices may send spoken text to the voice provider.
 

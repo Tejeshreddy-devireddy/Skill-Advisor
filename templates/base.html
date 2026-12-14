@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="/static/css/motion.css">
   <script src="/static/js/site.js" defer></script>
   <link rel="stylesheet" href="/static/css/transitions.css">
+  <script defer src="/static/js/motion.js"></script>
+  {% if g.user %}<script type="module" src="/static/js/session.js"></script>{% endif %}
 </head>
 <body>
 <div class="page-progress" aria-hidden="true"></div>
