@@ -380,7 +380,7 @@
       <div class="page-head section-hero">
         <div>
           <h1>Career advisor</h1>
-          <p class="subtitle">{% if local_ai %}Ask anything or follow up on a reply. Local AI can make mistakes. Chat history clears on reload. Optional online voices send spoken text to Microsoft.{% else %}Ask about your resume, skills, or interviews by text or voice.{% endif %}</p>
+          <p class="subtitle">{% if local_ai %}Ask anything or follow up on a reply. Local AI can make mistakes. Chat history clears on reload. Optional online voices send spoken text to Microsoft.{% elif config.GEMINI_API_KEY %}Gemini receives your question, recent chat, target role, score and skill gaps. Online voices send spoken text to Microsoft.{% else %}Basic mode · Ask about your resume, skills, or interviews.{% endif %}</p>
         </div>
         <span class="section-art" aria-hidden="true">{{ icon('messages-square') }}</span>
       </div>
