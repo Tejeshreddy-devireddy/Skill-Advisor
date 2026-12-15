@@ -29,7 +29,7 @@ from data.quiz_bank import build_quiz
 from data.roles_skills import LANGUAGES, ROLE_SKILLS
 from services import local_advisor, voice
 from services.analyzer import analyze_resume
-from services.chatbot import TEMPLATES, generate_chat_reply
+from services.chatbot import AdvisorUnavailable, TEMPLATES, generate_chat_reply
 from services.evidence import compare_skill_evidence
 from services.pdf_report import build_career_report_pdf
 from services.resume_parser import extract_text_from_upload
@@ -267,7 +267,10 @@ def create_app(test_config: dict | None = None) -> Flask:
             except (OSError, KeyError):
                 return jsonify(error="Local advisor unavailable. Please try again in a moment."), 503
             return jsonify(reply=reply, language=lang, speech_lang=LANGUAGES[lang]["speech"], source="local")
-        return jsonify(generate_chat_reply(message=message, lang_code=lang, context=context))
+        try:
+            return jsonify(generate_chat_reply(message=message, lang_code=lang, context=context, history=history))
+        except AdvisorUnavailable as error:
+            return jsonify(error=str(error)), 503
 
     @app.post("/api/voice")
     def api_voice():
