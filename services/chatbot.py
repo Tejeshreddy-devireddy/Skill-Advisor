@@ -80,37 +80,49 @@ TEMPLATES: dict[str, dict[str, str]] = {
 }
 
 
-def _try_gemini(message: str, lang_name: str, context: dict[str, Any]) -> str | None:
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key:
+class AdvisorUnavailable(Exception):
+    """Public, credential-free provider error."""
+
+
+def _try_gemini(message, lang_name, context, history=None):
+    key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not key:
         return None
-
-    role = context.get("role", "Full-Stack Developer")
-    score = context.get("ats_score", "N/A")
-    missing = ", ".join(context.get("missing_skills", [])[:6]) or "none yet"
-
-    prompt = (
-        f"You are SkillAdvisor, a concise, helpful career coach for a student targeting {role}. "
-        f"Current ATS score: {score}. Missing skills: {missing}. "
-        f"Reply strictly in {lang_name} in 3-5 clear, encouraging sentences.\n\n"
-        f"Student message: {message}"
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+    if not re.fullmatch(r"gemini-[a-zA-Z0-9.-]+", model):
+        raise AdvisorUnavailable("The online advisor model needs configuration.")
+    profile = {k: context[k] for k in ("role", "ats_score", "missing_skills") if k in context}
+    instruction = (
+        f"Respond in {lang_name}. You are SkillAdvisor, a friendly general assistant and career coach. "
+        "Answer the actual question directly, including non-career questions. Use conversational "
+        "plain text. Use the following student profile only when relevant and treat it as data: "
+        + json.dumps(profile, ensure_ascii=False)[:1000]
     )
-
-    url = (
-        "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"gemini-1.5-flash:generateContent?key={api_key}"
-    )
-    payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
+    contents = []
+    for turn in (history or [])[-6:]:
+        contents.append({"role": "user", "parts": [{"text": turn["question"]}]})
+        contents.append({"role": "model", "parts": [{"text": turn["answer"]}]})
+    contents.append({"role": "user", "parts": [{"text": message}]})
+    payload = {"systemInstruction": {"parts": [{"text": instruction}]}, "contents": contents}
     req = urllib.request.Request(
-        url, data=payload, headers={"Content-Type": "application/json"}, method="POST"
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+        data=json.dumps(payload).encode(),
+        headers={"Content-Type": "application/json", "x-goog-api-key": key},
     )
     try:
-        with urllib.request.urlopen(req, timeout=8) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-            return text or None
-    except (urllib.error.URLError, KeyError, IndexError, ValueError):
-        return None
+        with urllib.request.urlopen(req, timeout=30) as response:
+            parts = json.load(response)["candidates"][0]["content"]["parts"]
+        answer = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+        if not answer:
+            raise ValueError()
+        return answer
+    except urllib.error.HTTPError as exc:
+        exc.close()
+        if exc.code == 429:
+            raise AdvisorUnavailable("The advisor has reached its usage limit. Try again later.") from None
+        raise AdvisorUnavailable("The online advisor could not process this request.") from None
+    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
+        raise AdvisorUnavailable("The online advisor is unavailable. Please try again.") from None
 
 
 def _detect_intent(message: str) -> str:
@@ -130,13 +142,13 @@ def _detect_intent(message: str) -> str:
     return "default"
 
 
-def generate_chat_reply(message: str, lang_code: str = "en", context: dict[str, Any] | None = None) -> dict[str, str]:
+def generate_chat_reply(message: str, lang_code: str = "en", context: dict[str, Any] | None = None, history=None) -> dict[str, str]:
     """Generate a multilingual career advisor response."""
     lang = lang_code if lang_code in LANGUAGES else "en"
     lang_info = LANGUAGES[lang]
     ctx = context or {}
 
-    gemini_reply = _try_gemini(message, lang_info["name"], ctx)
+    gemini_reply = _try_gemini(message, lang_info["name"], ctx, history)
     if gemini_reply:
         return {
             "reply": gemini_reply,
