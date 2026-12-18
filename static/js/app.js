@@ -595,22 +595,36 @@ B.Tech in Computer Science & Engineering, 2026`;
       .join("");
   }
 
+  function addTasks(tasks) {
+    const existing = new Set(state.tracker.map(task => task.text.trim().toLowerCase()));
+    const fresh = tasks.filter(text => {
+      const key = text.trim().toLowerCase();
+      if (existing.has(key)) return false;
+      existing.add(key);
+      return true;
+    });
+    if (state.tracker.length + fresh.length > 500) {
+      showNotice("Your tracker holds 500 tasks. Clear completed tasks to make room.", true);
+      return 0;
+    }
+    if (!fresh.length) {
+      showNotice("Already in your tracker.");
+      return 0;
+    }
+    let id = Math.max(Date.now(), ...state.tracker.map(task => Math.ceil(task.id)));
+    for (const text of fresh) state.tracker.push({ id: ++id, text, done: false });
+    return fresh.length;
+  }
+
   function sendRoadmapToTracker() {
     if (!state.roadmap) return;
-    let added = 0;
-    state.roadmap.schedule.forEach((wk) => {
-      wk.tasks.forEach((task) => {
-        const text = `Week ${wk.week}: ${task}`;
-        if (!state.tracker.some((t) => t.text === text)) {
-          state.tracker.push({ id: Date.now() + Math.random(), text, done: false });
-          added++;
-        }
-      });
-    });
+    const added = addTasks(state.roadmap.schedule.flatMap(wk =>
+      wk.tasks.map(task => `Week ${wk.week}: ${task}`)));
+    if (!added) return;
     saveJSON("sa-tracker", state.tracker);
     renderTracker();
     switchTab("tracker");
-    showNotice(added ? `Added ${added} ${added === 1 ? "task" : "tasks"} to your tracker.` : "These tasks are already in your tracker.");
+    showNotice(`Added ${added} ${added === 1 ? "task" : "tasks"} to your tracker.`);
     $("tab-tracker").focus();
   }
 
@@ -996,11 +1010,7 @@ B.Tech in Computer Science & Engineering, 2026`;
       e.preventDefault();
       const val = $("tracker-input").value.trim();
       if (!val) return;
-      if (state.tracker.some(task => task.text.trim().toLowerCase() === val.toLowerCase())) {
-        showNotice("This task is already in your tracker.");
-        return;
-      }
-      state.tracker.push({ id: Date.now(), text: val, done: false });
+      if (!addTasks([val])) return;
       $("tracker-input").value = "";
       saveJSON("sa-tracker", state.tracker);
       renderTracker();

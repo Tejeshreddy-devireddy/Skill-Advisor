@@ -236,4 +236,14 @@ def build_quiz(skills: list[str], limit: int = 8) -> list[dict[str, object]]:
             seen.add(q_text)
             selected.append(dict(q))
 
+    # Use remaining questions once every topic has had a chance.
+    if len(selected) < limit:
+        for skill, questions in QUIZ_BANK.items():
+            for question in questions:
+                text = str(question["question"])
+                if text not in seen:
+                    seen.add(text)
+                    selected.append({"skill": skill, **question})
+                    if len(selected) == limit:
+                        return selected
     return selected[:limit]

@@ -192,9 +192,11 @@ def build_career_report_pdf(payload: dict[str, Any]) -> bytes:
                 subtitle_style,
             )
         )
+        if len(schedule) > 16 or sum(len(wk.get("tasks") or []) for wk in schedule) > 500:
+            raise ValueError("Roadmap exceeds report limits.")
         for wk in schedule:
             story.append(Paragraph(f"<b>Week {wk.get('week')}: {wk.get('focus')}</b> ({wk.get('hours')}h)", body_style))
-            for t in (wk.get("tasks") or [])[:4]:
+            for t in wk.get("tasks") or []:
                 story.append(Paragraph(f"&nbsp;&nbsp;&ndash; {t}", body_style))
 
     doc.build(story)
