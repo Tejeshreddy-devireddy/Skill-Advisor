@@ -1,7 +1,308 @@
+
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Opening SkillAdvisor</title>
-<script>location.replace("https://skill-advisor-2cz5.onrender.com/" + location.hash)</script>
-<noscript><meta http-equiv="refresh" content="0;url=https://skill-advisor-2cz5.onrender.com/"></noscript>
-</head><body><a href="https://skill-advisor-2cz5.onrender.com/">Open SkillAdvisor</a></body></html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SkillAdvisor | Plan your next career move</title>
+  <link rel="icon" href="./static/images/logo-mark.svg">
+  <link rel="stylesheet" href="./static/css/fonts.css">
+  <link rel="stylesheet" href="./static/css/style.css">
+  <link rel="stylesheet" href="./static/css/site.css">
+  <link rel="stylesheet" href="./static/css/landing.css">
+  <link rel="stylesheet" href="./static/css/motion.css">
+  <script src="./static/js/site.js" defer></script>
+  <link rel="stylesheet" href="./static/css/transitions.css">
+  <script defer src="./static/js/motion.js"></script>
+  
+</head>
+<body>
+<div class="page-progress" aria-hidden="true"></div>
+<header class="topbar">
+  <div class="container site-header">
+    <a href="./" class="brand"><img src="./static/images/logo-mark.svg" width="36" height="36" alt="">SkillAdvisor</a>
+    
+    <nav class="site-links" aria-label="Explore">
+      <a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">FAQ</a>
+    </nav>
+    
+    <div class="site-actions">
+    
+      <a class="link-btn" href="./login.html">Sign in</a>
+      <a class="btn btn-primary" href="./signup.html">Get started <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#arrow-right"/>
+    </svg></a>
+    
+    </div>
+  </div>
+</header>
+
+
+<div class="landing">
+  <section class="landing-hero" aria-labelledby="landing-title">
+    <div class="container landing-hero-grid">
+      <div class="landing-pitch">
+        <p class="landing-kicker"><span></span> 8 CAREER PATHS · 6 LANGUAGES</p>
+        <h1 id="landing-title">Know your skills.<br><em>See what’s next.</em></h1>
+        <p class="landing-lead">Match your résumé to a role, find skill gaps and build a weekly learning plan.</p>
+        <div class="landing-actions">
+          <a class="btn btn-primary landing-primary" href="./signup.html">Get started <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#arrow-right"/>
+    </svg></a>
+          <a class="landing-text-link" href="#how">See how it works <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#chevron-down"/>
+    </svg></a>
+        </div>
+      </div>
+      <div class="landing-preview" aria-label="Sample résumé analysis for a full-stack developer role">
+        <div class="preview-landscape"></div>
+        <span class="preview-label"><span></span> SAMPLE ANALYSIS</span>
+        <div class="preview-window">
+          <div class="preview-header">
+            <span class="preview-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#scan-search"/>
+    </svg></span>
+            <div><strong>Résumé analysis</strong><small>Full-Stack Developer</small></div>
+            <span class="preview-status">✓ Complete</span>
+          </div>
+          <div class="preview-results">
+            <div class="preview-score">
+              <div class="preview-ring"><span><b>78</b><small>/ 100</small></span></div>
+              <strong>ATS score</strong>
+            </div>
+            <div class="preview-skills">
+              <strong>Skill evidence</strong>
+              <div><span>Python</span><small class="is-evidenced">Demonstrated</small></div>
+              <div><span>React</span><small class="is-mentioned">Listed</small></div>
+              <div><span>Docker</span><small class="is-missing">Missing</small></div>
+            </div>
+          </div>
+        </div>
+        <div class="preview-next">
+          <span class="preview-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#route"/>
+    </svg></span>
+          <div><strong>Your next step</strong><small>Start with Docker fundamentals</small></div>
+          <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#arrow-right"/>
+    </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="landing-features" id="features" aria-labelledby="features-title">
+    <div class="container">
+      <div class="landing-section-heading">
+        <p class="landing-kicker">THE TOOLKIT</p>
+        <h2 id="features-title">Explore your career tools</h2>
+      </div>
+      <div class="landing-feature-grid">
+        
+        
+        <a class="landing-feature" href="./signup.html" data-detail="Choose one of eight roles and upload a PDF, DOCX, TXT or Markdown file, or paste your resume. Inspect the score for keywords, structure, impact and contact details." data-title="Resume analyzer" aria-haspopup="dialog">
+          <span class="landing-feature-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#scan-search"/>
+    </svg></span>
+          <span class="tool-name">Resume analyzer <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#arrow-right"/>
+    </svg></span>
+          <span class="tool-copy">Check your ATS score and spot missing skills.</span>
+        </a>
+        
+        <a class="landing-feature" href="./signup.html" data-detail="See which skills are demonstrated, listed or missing. Open a skill to inspect the supporting sentence and listen to a tailored viva question." data-title="Evidence Lab" aria-haspopup="dialog">
+          <span class="landing-feature-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#flask"/>
+    </svg></span>
+          <span class="tool-name">Evidence Lab <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#arrow-right"/>
+    </svg></span>
+          <span class="tool-copy">Match a job posting to real examples in your resume.</span>
+        </a>
+        
+        <a class="landing-feature" href="./signup.html" data-detail="Start with an analysis. Review suggested edits, adapt the example bullets to your own work, then paste your new draft to measure the change." data-title="Resume improvement" aria-haspopup="dialog">
+          <span class="landing-feature-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#file-pen-line"/>
+    </svg></span>
+          <span class="tool-name">Resume improvement <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#arrow-right"/>
+    </svg></span>
+          <span class="tool-copy">Compare your original score with a revised draft.</span>
+        </a>
+        
+        <a class="landing-feature" href="./signup.html" data-detail="Set your daily study time and number of weeks. Generate a schedule with practice exercises and send the tasks to your tracker." data-title="Learning roadmap" aria-haspopup="dialog">
+          <span class="landing-feature-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#route"/>
+    </svg></span>
+          <span class="tool-name">Learning roadmap <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#arrow-right"/>
+    </svg></span>
+          <span class="tool-copy">Build a weekly plan around your skill gaps.</span>
+        </a>
+        
+        <a class="landing-feature" href="./signup.html" data-detail="Analyze a resume to get YouTube searches for skills to learn. Choose English, Telugu, Hindi, Tamil, Malayalam or Kannada from the language menu." data-title="Video tutorials" aria-haspopup="dialog">
+          <span class="landing-feature-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#play"/>
+    </svg></span>
+          <span class="tool-name">Video tutorials <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#arrow-right"/>
+    </svg></span>
+          <span class="tool-copy">Find courses and projects in six languages.</span>
+        </a>
+        
+        <a class="landing-feature" href="./signup.html" data-detail="Add your own tasks or import a roadmap. Watch the completion ring on your dashboard update as you finish tasks." data-title="Learning tracker" aria-haspopup="dialog">
+          <span class="landing-feature-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#list-todo"/>
+    </svg></span>
+          <span class="tool-name">Learning tracker <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#arrow-right"/>
+    </svg></span>
+          <span class="tool-copy">Set a study goal and check off daily tasks.</span>
+        </a>
+        
+        <a class="landing-feature" href="./signup.html" data-detail="Try six questions based on your role and skill gaps. Submit your answers for a score and explanations, then check your latest result on the dashboard." data-title="Skill quizzes" aria-haspopup="dialog">
+          <span class="landing-feature-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#circle-help"/>
+    </svg></span>
+          <span class="tool-name">Skill quizzes <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#arrow-right"/>
+    </svg></span>
+          <span class="tool-copy">Test your skills and review each answer.</span>
+        </a>
+        
+        <a class="landing-feature" href="./signup.html" data-detail="Ask about your resume, interviews or study plan in six languages. Preview voices, adjust reading speed or replay answers. Voice availability depends on your browser." data-title="Voice advisor" aria-haspopup="dialog">
+          <span class="landing-feature-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#messages-square"/>
+    </svg></span>
+          <span class="tool-name">Voice advisor <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#arrow-right"/>
+    </svg></span>
+          <span class="tool-copy">Ask career questions by text or voice.</span>
+        </a>
+        
+        <a class="landing-feature" href="./signup.html" data-detail="Analyze a resume and optionally generate a roadmap. Select PDF report in the analysis overview to download your career report." data-title="PDF career report" aria-haspopup="dialog">
+          <span class="landing-feature-icon"><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#download"/>
+    </svg></span>
+          <span class="tool-name">PDF career report <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#arrow-right"/>
+    </svg></span>
+          <span class="tool-copy">Save your scores, recommendations and study plan.</span>
+        </a>
+        
+      </div>
+    </div>
+  </section>
+  <section class="landing-how" id="how" aria-labelledby="how-title">
+    <div class="container">
+      <div class="landing-section-heading">
+        <p class="landing-kicker">HOW IT WORKS</p>
+        <h2 id="how-title">From résumé to learning plan.</h2>
+      </div>
+      <ol class="landing-steps">
+        <li><span>01</span><h3>Choose a target role</h3><p>Upload your résumé or paste its text, then select the role you’re working toward.</p></li>
+        <li><span>02</span><h3>See where you stand</h3><p>Review your ATS score and skill gaps. Add a job description in Evidence Lab for a closer look.</p></li>
+        <li><span>03</span><h3>Build your next skill</h3><p>Create a plan around your available time, then use tutorials, quizzes, and the tracker to follow it.</p></li>
+      </ol>
+    </div>
+  </section>
+  <section class="landing-faq container" id="faq" aria-labelledby="faq-title">
+    <div class="landing-section-heading">
+      <p class="landing-kicker">FAQ</p>
+      <h2 id="faq-title">A few things to know.</h2>
+    </div>
+    <div class="landing-questions">
+      <details><summary>Which résumé formats can I use? <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#plus"/>
+    </svg></summary><p>Upload a PDF, DOCX, or TXT file, or paste your résumé directly into the analyzer.</p></details>
+      <details><summary>What does the ATS score measure? <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#plus"/>
+    </svg></summary><p>It combines four categories on a 100-point scale: keywords and skills, structure and sections, quantified impact, and formatting and contact details.</p></details>
+      <details><summary>Can I analyze a specific job description? <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#plus"/>
+    </svg></summary><p>Yes. Evidence Lab compares your résumé with the job description and surfaces sentences that support the skills it finds.</p></details>
+      <details><summary>Which languages are available? <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#plus"/>
+    </svg></summary><p>The tutorial links and career advisor support English, Telugu, Hindi, Tamil, Malayalam, and Kannada. Voice availability depends on your browser and device.</p></details>
+    </div>
+  </section>
+  <div class="landing-end container">
+    <div><h2>Ready for your next step?</h2><p>Start with your résumé and a role in mind.</p></div>
+    <a class="btn btn-primary landing-primary" href="./signup.html">Get started <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#arrow-right"/>
+    </svg></a>
+  </div>
+  <footer class="landing-footer">
+    <div class="container"><a class="landing-brand" href="./"><img src="./static/images/logo-mark.svg" width="28" height="28" alt="">SkillAdvisor</a><span>An academic career development project</span><a href="#landing-title">Back to top ↑</a></div>
+  </footer>
+</div>
+
+
+<dialog id="tool-dialog" aria-labelledby="tool-title">
+  <div class="tool-banner"><span class="heading-icon"></span>
+    <button type="button" class="btn-icon" aria-label="Close preview" autofocus><svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#x"/>
+    </svg></button>
+  </div>
+  <div class="tool-content">
+    <h2 id="tool-title"></h2>
+    <p id="tool-description"></p>
+    <a class="btn btn-primary" id="tool-open">Get started <svg class="lucide " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <use href="./static/images/icons.svg#arrow-right"/>
+    </svg></a>
+  </div>
+</dialog>
+
+<style>
+#connect {width:min(90vw,390px);padding:36px 24px 24px;text-align:center;border:0;border-radius:24px;background:#fff;color:#192d26;box-shadow:0 22px 90px #082f2333}
+#connect::backdrop {background:#0d2c2370;backdrop-filter:blur(6px)}
+#connect h2 {font-size:1.35rem;letter-spacing:-.04em;margin:20px 0 8px}
+#connect p {color:#506760;line-height:1.55;margin:0 auto 20px;max-width:32ch}
+#connect button {margin:4px}
+#connect [hidden] {display:none}
+#connect .mark {position:relative;display:inline-block;line-height:0}
+#connect .mark::before {content:"";position:absolute;inset:-8px;border:3px solid #dcf6ec;border-top-color:#087557;border-radius:40%;animation:sa-start 1.6s ease-in-out infinite}
+@keyframes sa-start {50% {transform:scale(1.1);border-color:#56bc98}}
+@media(prefers-reduced-motion:reduce){#connect .mark::before{animation:none}}
+</style>
+<dialog id="connect" aria-labelledby="connect-title" aria-describedby="connect-status">
+  <span class="mark"><img width="48" height="48" src="./static/images/logo-mark.svg" alt=""></span>
+  <h2 id="connect-title">Opening SkillAdvisor</h2>
+  <p id="connect-status" role="status">Starting the app. After a quiet period, this can take about a minute.</p>
+  <button type="button" class="btn btn-primary" id="retry-connect" hidden>Try again</button>
+  <button type="button" class="btn btn-secondary" id="cancel-connect">Keep exploring</button>
+</dialog>
+<noscript><a href="https://skill-advisor-2cz5.onrender.com/">Open the app without JavaScript</a></noscript>
+<script src="./static/js/welcome.js"></script>
+</body>
+</html>
