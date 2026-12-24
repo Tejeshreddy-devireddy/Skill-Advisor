@@ -106,7 +106,7 @@ The Evidence Lab measures coverage against a **specific job posting**. The [rés
 
 ## Quick start
 
-[Open SkillAdvisor](https://skill-advisor-2cz5.onrender.com/) or run it locally below. The free server may need a minute to wake up after inactivity.
+[Open SkillAdvisor](https://tejeshreddy-devireddy.github.io/Skill-Advisor/) or run it locally below. The landing page opens while the free backend starts. Signing in may take about a minute after inactivity.
 
 ### Free hosted edition
 
@@ -189,7 +189,7 @@ flowchart LR
 <details>
 <summary><strong>🔐 Accounts, storage and privacy</strong></summary>
 
-The signed-in workspace saves the latest analysis, roadmap, study goal, quiz result and tasks in `instance/accounts.sqlite3`. Sign in on another device connected to the same server to resume. The progress table excludes original uploads. The Flask dashboard, workspace and tool APIs require a signed-in session. Sessions expire after 30 minutes of inactivity. The GitHub Pages links forward to the authenticated Flask app on Render.
+The signed-in workspace saves the latest analysis, roadmap, study goal, quiz result and tasks in `instance/accounts.sqlite3`. Sign in on another device connected to the same server to resume. The progress table excludes original uploads. The Flask dashboard, workspace and tool APIs require a signed-in session. Sessions expire after 30 minutes of inactivity. GitHub Pages serves the landing page and waits for Render before opening the signed-in app. Rebuild the static site with `python deploy/pages.py NEW_DIRECTORY` and publish the generated files to `gh-pages`.
 
 Older browser-only records stay on the original browser until replaced. Theme, language and voice preferences stay on the device. Online voices may send spoken text to the voice provider.
 

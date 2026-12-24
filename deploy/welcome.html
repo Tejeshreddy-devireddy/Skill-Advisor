@@ -1,0 +1,21 @@
+<style>
+#connect {width:min(90vw,390px);padding:36px 24px 24px;text-align:center;border:0;border-radius:24px;background:#fff;color:#192d26;box-shadow:0 22px 90px #082f2333}
+#connect::backdrop {background:#0d2c2370;backdrop-filter:blur(6px)}
+#connect h2 {font-size:1.35rem;letter-spacing:-.04em;margin:20px 0 8px}
+#connect p {color:#506760;line-height:1.55;margin:0 auto 20px;max-width:32ch}
+#connect button {margin:4px}
+#connect [hidden] {display:none}
+#connect .mark {position:relative;display:inline-block;line-height:0}
+#connect .mark::before {content:"";position:absolute;inset:-8px;border:3px solid #dcf6ec;border-top-color:#087557;border-radius:40%;animation:sa-start 1.6s ease-in-out infinite}
+@keyframes sa-start {50% {transform:scale(1.1);border-color:#56bc98}}
+@media(prefers-reduced-motion:reduce){#connect .mark::before{animation:none}}
+</style>
+<dialog id="connect" aria-labelledby="connect-title" aria-describedby="connect-status">
+  <span class="mark"><img width="48" height="48" src="./static/images/logo-mark.svg" alt=""></span>
+  <h2 id="connect-title">Opening SkillAdvisor</h2>
+  <p id="connect-status" role="status">Starting the app. After a quiet period, this can take about a minute.</p>
+  <button type="button" class="btn btn-primary" id="retry-connect" hidden>Try again</button>
+  <button type="button" class="btn btn-secondary" id="cancel-connect">Keep exploring</button>
+</dialog>
+<noscript><a href="https://skill-advisor-2cz5.onrender.com/">Open the app without JavaScript</a></noscript>
+<script src="./static/js/welcome.js"></script>

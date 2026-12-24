@@ -1,18 +1,35 @@
-"""Forward the original Pages links to the hosted Flask app."""
-from pathlib import Path
+"""Build the public landing page. Run python deploy/pages.py NEW_DIRECTORY."""
+import shutil
 import sys
+from pathlib import Path
 
-host = "https://skill-advisor-2cz5.onrender.com"
+from jinja2 import Environment, FileSystemLoader
+
+root = Path(__file__).resolve().parents[1]
 out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=False)
 (out / ".nojekyll").touch()
-for name, route in (("index", "/"), ("dashboard", "/dashboard"), ("workspace", "/workspace")):
-    url = host + route
-    (out / f"{name}.html").write_text(f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Opening SkillAdvisor</title>
-<script>location.replace("{url}" + location.hash)</script>
-<noscript><meta http-equiv="refresh" content="0;url={url}"></noscript>
-</head><body><a href="{url}">Open SkillAdvisor</a></body></html>
-""")
+env = Environment(loader=FileSystemLoader(root / "templates"), autoescape=True)
+env.globals["url_for"] = lambda endpoint, filename: "/static/" + filename
+html = env.get_template("landing.html").render(
+    g={"user": None}, request={"path": "/"},
+)
+html = html.replace('/static/', './static/').replace('href="/"', 'href="./"')
+for target in ("login", "signup"):
+    html = html.replace(f'href="/{target}"', f'href="./{target}.html"')
+html = html.replace("</body>", (root / "deploy/welcome.html").read_text() + "</body>")
+(out / "index.html").write_text(html)
+for target in ("login", "signup", "workspace", "dashboard"):
+    (out / f"{target}.html").write_text(html)
+
+assets = out / "static"
+for folder in ("fonts", "images"):
+    shutil.copytree(root / "static" / folder, assets / folder)
+for name in ("fonts", "style", "site", "landing", "motion", "transitions"):
+    path = Path(f"css/{name}.css")
+    (assets / path).parent.mkdir(exist_ok=True)
+    (assets / path).write_text((root / "static" / path).read_text().replace("/static/", "../"))
+(assets / "js").mkdir()
+for name in ("site", "motion"):
+    shutil.copyfile(root / f"static/js/{name}.js", assets / f"js/{name}.js")
+shutil.copyfile(root / "deploy/welcome.js", assets / "js/welcome.js")
